@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="UTF-8"><meta name="schedule-cache-scope" content=""><meta name="viewport" content="width=device-width,initial-scale=1"><title>영진플로링 멀티툴</title>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="schedule-cache-scope" content=""><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>영진플로링 멀티툴</title>
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="shortcut icon" type="image/png" href="./icon-192.png">
@@ -3083,7 +3083,7 @@ details[open]:not(.schedule-tools):not(.roster-options) > :not(summary) {
   }
 }
 </style><link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#2E5288">
+<meta id="pwaThemeColor" name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="영진 멀티툴">
@@ -3178,6 +3178,11 @@ body.pwa-locked > .mobilebar {
   padding: 3px 10px;
   font-size: 12px;
   border-radius: 999px;
+}
+@media screen and (max-width: 900px) {
+  .sidebar {
+    padding-top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+  }
 }
 </style>
 </head><body class="pwa-locked">

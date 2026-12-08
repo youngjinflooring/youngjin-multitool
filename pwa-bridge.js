@@ -226,8 +226,32 @@
     },
   };
 
+  // Sync mobile status bar (theme-color) with One UI light/dark header surface
+  function syncThemeColor() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    const color = dark ? '#161D2B' : '#FFFFFF';
+    let meta = document.getElementById('pwaThemeColor') || document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute('content', color);
+    const apple = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+    if (apple) apple.setAttribute('content', dark ? 'black-translucent' : 'default');
+  }
+
+  try {
+    new MutationObserver(syncThemeColor).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+  } catch (e) {}
+  syncThemeColor();
+
   // Mount Auth Gate & Logout handling on DOM ready
   document.addEventListener('DOMContentLoaded', () => {
+    syncThemeColor();
     const logoutBtn = document.getElementById('pwaLogoutBtn');
     if (logoutBtn) {
       logoutBtn.onclick = () => {
