@@ -260,32 +260,39 @@
     },
   };
 
-  // Sync mobile status bar (theme-color) with One UI light/dark header surface
-  function syncThemeColor() {
+  // Sync mobile status bar (theme-color) with One UI light/dark header surface.
+  // Removing and re-appending <meta name="theme-color"> forces Android Chrome / WebAPK to repaint.
+  let lastThemeColor = '';
+  function syncThemeColor(force) {
     const dark = document.documentElement.dataset.theme === 'dark';
     const color = dark ? '#161D2B' : '#FFFFFF';
-    let meta = document.getElementById('pwaThemeColor') || document.querySelector('meta[name="theme-color"]');
-    if (!meta) {
-      meta = document.createElement('meta');
-      meta.name = 'theme-color';
-      document.head.appendChild(meta);
-    }
-    meta.setAttribute('content', color);
+    if (!force && color === lastThemeColor) return;
+    lastThemeColor = color;
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+    const meta = document.createElement('meta');
+    meta.id = 'pwaThemeColor';
+    meta.name = 'theme-color';
+    meta.content = color;
+    document.head.appendChild(meta);
     const apple = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
     if (apple) apple.setAttribute('content', dark ? 'black-translucent' : 'default');
   }
 
   try {
-    new MutationObserver(syncThemeColor).observe(document.documentElement, {
+    new MutationObserver(() => syncThemeColor(false)).observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme'],
     });
   } catch (e) {}
-  syncThemeColor();
+  syncThemeColor(true);
 
   // Mount Auth Gate & Logout handling on DOM ready
   document.addEventListener('DOMContentLoaded', () => {
-    syncThemeColor();
+    syncThemeColor(true);
+    const themeSel = document.getElementById('themeSelect');
+    if (themeSel) {
+      themeSel.addEventListener('change', () => setTimeout(() => syncThemeColor(true), 0));
+    }
     const logoutBtn = document.getElementById('pwaLogoutBtn');
     if (logoutBtn) {
       logoutBtn.onclick = () => {
