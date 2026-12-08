@@ -22,5 +22,35 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "오늘 실측·보수",
+      "short_name": "오늘",
+      "description": "오늘 예정된 실측·보수 일정을 바로 확인합니다",
+      "url": "./index.html?view=today",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "실측·보수 등록",
+      "short_name": "등록",
+      "description": "현장 메모로 실측·보수 일정을 바로 등록합니다",
+      "url": "./index.html?view=checklist",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "실측·시공·보수 일정",
+      "short_name": "일정",
+      "description": "주간·월간 전체 현장 일정을 확인합니다",
+      "url": "./index.html?view=schedule",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "제품·단가 조회",
+      "short_name": "단가",
+      "description": "제품별 단가 조회 및 예상 이익을 계산합니다",
+      "url": "./index.html?view=prices",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }

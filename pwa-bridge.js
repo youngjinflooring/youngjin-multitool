@@ -91,9 +91,31 @@
     }
   })();
 
+  const READ_ONLY_ACTIONS = new Set([
+    'getWorkers',
+    'loadSiteSchedules',
+    'getProductPrices',
+    'verifySession',
+  ]);
+  const LONG_ACTIONS = new Set(['createSiteChecklist', 'parseChecklistMemo']);
+
+  async function fetchWithTimeout(url, options, timeoutMs) {
+    if (typeof AbortController !== 'function') return fetch(url, options);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function callApi(action, args, authOverride) {
     if (!API_URL) {
       throw new Error('config.js에 Apps Script API_URL이 설정되지 않았습니다.');
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new Error('오프라인 상태입니다. 인터넷 연결을 확인한 뒤 다시 시도해주세요.');
     }
     const body = { action, args: args || [] };
     if (authOverride?.idToken) {
@@ -107,12 +129,38 @@
       throw new Error('로그인이 필요합니다.');
     }
 
-    const response = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      redirect: 'follow',
-      body: JSON.stringify(body),
-    });
+    const timeoutMs = LONG_ACTIONS.has(action) ? 25000 : 15000;
+    const maxAttempts = READ_ONLY_ACTIONS.has(action) ? 2 : 1;
+    let response = null;
+    let lastErr = null;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        response = await fetchWithTimeout(
+          API_URL,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            redirect: 'follow',
+            body: JSON.stringify(body),
+          },
+          timeoutMs,
+        );
+        lastErr = null;
+        break;
+      } catch (err) {
+        lastErr = err;
+        if (attempt < maxAttempts && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+          await new Promise((r) => setTimeout(r, 800));
+          continue;
+        }
+      }
+    }
+    if (lastErr || !response) {
+      if (lastErr?.name === 'AbortError') {
+        throw new Error('서버 응답 시간이 초과되었습니다. 네트워크 상태를 확인하고 다시 시도해주세요.');
+      }
+      throw new Error('네트워크 연결이 불안정합니다. 잠시 후 다시 시도해주세요.');
+    }
     const text = await response.text();
     let payload;
     try {
@@ -354,9 +402,93 @@
       };
     }
 
-    // Register Service Worker for PWA installability
+    // Offline / Online status badge & auto-sync
+    const offlineBanner = document.createElement('div');
+    offlineBanner.id = 'pwaOfflineBanner';
+    offlineBanner.className = 'pwa-offline-banner hidden';
+    offlineBanner.setAttribute('role', 'status');
+    offlineBanner.setAttribute('aria-live', 'polite');
+    offlineBanner.innerHTML = '<span class="pwa-offline-dot" aria-hidden="true"></span><span>오프라인 · 저장된 데이터 표시 중</span>';
+    document.body.appendChild(offlineBanner);
+
+    let wasOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    function updateOfflineBanner() {
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      offlineBanner.classList.toggle('hidden', !offline);
+      document.body.classList.toggle('pwa-offline', offline);
+      if (!offline && wasOffline) {
+        if (typeof window.toast === 'function') {
+          window.toast('인터넷 연결 복구 · 최신 일정을 동기화합니다.', 3200);
+        }
+        if (appBooted && window.MeasurementUI?.reload) {
+          window.MeasurementUI.reload();
+        }
+      }
+      wasOffline = offline;
+    }
+    window.addEventListener('offline', updateOfflineBanner);
+    window.addEventListener('online', updateOfflineBanner);
+    updateOfflineBanner();
+
+    // New version update banner
+    function showUpdateBanner(waitingWorker) {
+      if (document.getElementById('pwaUpdateBanner')) return;
+      const banner = document.createElement('div');
+      banner.id = 'pwaUpdateBanner';
+      banner.className = 'pwa-update-banner';
+      banner.setAttribute('role', 'status');
+      banner.innerHTML =
+        '<span>새 버전이 준비되었습니다</span>' +
+        '<button type="button" class="pwa-update-btn">새로고침</button>' +
+        '<button type="button" class="pwa-update-close" aria-label="닫기">×</button>';
+      banner.querySelector('.pwa-update-btn').onclick = () => {
+        if (waitingWorker) {
+          try {
+            waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+          } catch (e) {}
+        }
+        location.reload();
+      };
+      banner.querySelector('.pwa-update-close').onclick = () => banner.remove();
+      document.body.appendChild(banner);
+    }
+
+    // Register Service Worker for PWA installability + update detection
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      const hadController = !!navigator.serviceWorker.controller;
+      let updateShown = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (hadController && !updateShown) {
+          updateShown = true;
+          showUpdateBanner(null);
+        }
+      });
+      navigator.serviceWorker
+        .register('./sw.js')
+        .then((reg) => {
+          if (reg.waiting && hadController) {
+            updateShown = true;
+            showUpdateBanner(reg.waiting);
+          }
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', () => {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller && !updateShown) {
+                updateShown = true;
+                showUpdateBanner(nw);
+              }
+            });
+          });
+          let lastCheck = Date.now();
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && Date.now() - lastCheck > 10 * 60 * 1000) {
+              lastCheck = Date.now();
+              reg.update().catch(() => {});
+            }
+          });
+        })
+        .catch(() => {});
     }
 
     // 고속 부트 완료 상태면 로그인 게이트 즉시 숨김 + 12시간 경과 시에만 조용히 30일 연장
