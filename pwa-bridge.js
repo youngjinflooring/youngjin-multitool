@@ -312,7 +312,7 @@
   let lastThemeColor = '';
   function syncThemeColor(force) {
     const dark = document.documentElement.dataset.theme === 'dark';
-    const color = dark ? '#161D2B' : '#FFFFFF';
+    const color = dark ? '#010101' : '#FFFFFF';
     if (!force && color === lastThemeColor) return;
     lastThemeColor = color;
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
