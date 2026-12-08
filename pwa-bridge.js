@@ -1,15 +1,16 @@
 /**
  * 영진플로링 멀티툴 PWA Auth Gate & google.script.run HTTP 어댑터
- * - 기존 Apps Script 프론트 코드(Measurements, Repairs, Prices, Index)를 수정 없이 그대로 동작시킵니다.
- * - 허용된 회사 Google 계정으로 로그인·검증이 끝나기 전까지 앱 화면과 API 호출을 차단합니다.
+ * - 최초 1회 회사 Google 계정 로그인 후 서버가 발급한 30일 서명 세션 토큰을 localStorage에 유지합니다.
+ * - 앱을 다시 열 때마다 자동 연장(슬라이딩 30일)되며, 허용 목록에서 제외되거나 로그아웃 시 즉시 차단됩니다.
  */
 (function () {
   const cfg = window.YOUNGJIN_PWA_CONFIG || {};
   const API_URL = String(cfg.API_URL || '').trim();
   const CLIENT_ID = String(cfg.GOOGLE_CLIENT_ID || '').trim();
-  const SESSION_KEY = 'youngjin-pwa-id-token-v1';
+  const PERSIST_KEY = 'youngjin-pwa-session-v1';
+  const LEGACY_KEY = 'youngjin-pwa-id-token-v1';
 
-  let idToken = '';
+  let sessionToken = '';
   let sessionUser = null;
   let deferredBootCalls = [];
   let appBooted = false;
@@ -25,36 +26,46 @@
     'completeRepairSchedule',
   ];
 
-  function parseJwtExp(token) {
+  function parseSessionExp(token) {
     try {
-      const part = token.split('.')[1];
+      const part = String(token || '').split('.')[0];
       if (!part) return 0;
-      const json = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/')));
+      const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+      const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+      const bytes = Uint8Array.from(atob(b64 + pad), (c) => c.charCodeAt(0));
+      const json = JSON.parse(new TextDecoder().decode(bytes));
       return Number(json.exp || 0);
     } catch (e) {
       return 0;
     }
   }
 
-  function isTokenFresh(token) {
+  function isSessionFresh(token) {
     if (!token) return false;
-    return parseJwtExp(token) > Date.now() / 1000 + 30;
+    return parseSessionExp(token) > Date.now() / 1000 + 60;
   }
 
-  async function callApi(action, args, tokenOverride) {
+  async function callApi(action, args, authOverride) {
     if (!API_URL) {
       throw new Error('config.js에 Apps Script API_URL이 설정되지 않았습니다.');
     }
-    const token = tokenOverride || idToken;
-    if (!token) {
+    const body = { action, args: args || [] };
+    if (authOverride?.idToken) {
+      body.idToken = authOverride.idToken;
+    } else if (authOverride?.sessionToken) {
+      body.sessionToken = authOverride.sessionToken;
+    } else if (sessionToken) {
+      body.sessionToken = sessionToken;
+    } else {
       showAuthGate('회사 Google 계정으로 로그인해주세요.');
       throw new Error('로그인이 필요합니다.');
     }
+
     const response = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       redirect: 'follow',
-      body: JSON.stringify({ idToken: token, action, args: args || [] }),
+      body: JSON.stringify(body),
     });
     const text = await response.text();
     let payload;
@@ -69,6 +80,7 @@
       if (code === 'AUTH_MISSING' || code === 'AUTH_EXPIRED' || code === 'FORBIDDEN') {
         clearSession();
         showAuthGate(msg, true);
+        initGoogleButton();
       }
       throw new Error(msg);
     }
@@ -76,10 +88,11 @@
   }
 
   function clearSession() {
-    idToken = '';
+    sessionToken = '';
     sessionUser = null;
     try {
-      sessionStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(PERSIST_KEY);
+      sessionStorage.removeItem(LEGACY_KEY);
     } catch (e) {}
     updateAccountBadge();
   }
@@ -129,32 +142,53 @@
     setAuthStatus('', false);
   }
 
-  async function completeSignIn(credential) {
+  function finishBoot(info) {
+    if (info.sessionToken) {
+      sessionToken = info.sessionToken;
+      try {
+        localStorage.setItem(PERSIST_KEY, sessionToken);
+      } catch (e) {}
+    }
+    sessionUser = info;
+    if (info.cacheScope) {
+      const meta = document.querySelector('meta[name="schedule-cache-scope"]');
+      if (meta) meta.setAttribute('content', info.cacheScope);
+    }
+    applySheetUrls(info.sheetUrls);
+    updateAccountBadge();
+    hideAuthGate();
+
+    if (!appBooted) {
+      appBooted = true;
+      const pending = deferredBootCalls.slice();
+      deferredBootCalls = [];
+      for (const fn of pending) fn();
+    }
+  }
+
+  async function signInWithGoogle(credential) {
     setAuthStatus('회사 계정 권한을 확인하는 중…', false);
     try {
-      const info = await callApi('verifySession', [], credential);
-      idToken = credential;
-      sessionUser = info;
-      try {
-        sessionStorage.setItem(SESSION_KEY, credential);
-      } catch (e) {}
-      if (info.cacheScope) {
-        const meta = document.querySelector('meta[name="schedule-cache-scope"]');
-        if (meta) meta.setAttribute('content', info.cacheScope);
-      }
-      applySheetUrls(info.sheetUrls);
-      updateAccountBadge();
-      hideAuthGate();
-
-      if (!appBooted) {
-        appBooted = true;
-        const pending = deferredBootCalls.slice();
-        deferredBootCalls = [];
-        for (const fn of pending) fn();
-      }
+      const info = await callApi('verifySession', [], { idToken: credential });
+      finishBoot(info);
     } catch (err) {
       clearSession();
       showAuthGate(err.message || '로그인 확인에 실패했습니다.', true);
+      initGoogleButton();
+    }
+  }
+
+  async function restorePersistentSession(savedToken) {
+    // Immediately unlock UI using stored session while server verifies & slides expiration
+    sessionToken = savedToken;
+    setAuthStatus('로그인 유지 확인 중…', false);
+    try {
+      const info = await callApi('verifySession', [], { sessionToken: savedToken });
+      finishBoot(info);
+    } catch (err) {
+      clearSession();
+      showAuthGate(err.message || '다시 로그인해주세요.', true);
+      initGoogleButton();
     }
   }
 
@@ -175,7 +209,7 @@
     window.google.accounts.id.initialize({
       client_id: CLIENT_ID,
       callback: (resp) => {
-        if (resp?.credential) completeSignIn(resp.credential);
+        if (resp?.credential) signInWithGoogle(resp.credential);
         else showAuthGate('Google 로그인 응답을 받지 못했습니다. 다시 시도해주세요.', true);
       },
       auto_select: false,
@@ -271,16 +305,16 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    // Restore valid session or show login gate
+    // Restore persistent 30-day session or show login gate
     let saved = '';
     try {
-      saved = sessionStorage.getItem(SESSION_KEY) || '';
+      saved = localStorage.getItem(PERSIST_KEY) || '';
     } catch (e) {}
 
-    if (API_URL && CLIENT_ID && isTokenFresh(saved)) {
-      completeSignIn(saved);
+    if (API_URL && CLIENT_ID && isSessionFresh(saved)) {
+      restorePersistentSession(saved);
     } else {
-      showAuthGate('허용된 회사 Google 계정으로 로그인하면 앱을 사용할 수 있습니다.', false);
+      showAuthGate('최초 1회 회사 Google 계정으로 로그인하면 30일간 자동 유지됩니다.', false);
       initGoogleButton();
     }
   });
