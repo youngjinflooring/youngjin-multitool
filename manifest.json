@@ -1,0 +1,26 @@
+{
+  "name": "영진플로링 멀티툴",
+  "short_name": "영진 멀티툴",
+  "description": "시공자 탐색, 실측·시공·보수 일정, 체크리스트 등록, 제품·단가 조회",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F2F4F8",
+  "theme_color": "#2E5288",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
