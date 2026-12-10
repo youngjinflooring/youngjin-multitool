@@ -1,6 +1,6 @@
 # 영진플로링 멀티툴 (Youngjin Flooring Multitool)
 
-> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v3.5.50`**
+> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v3.5.51`**
 >
 > 🔗 **앱 바로가기**: https://youngjinflooring.github.io/youngjin-multitool/
 
@@ -47,6 +47,7 @@
 
 ## 최근 업데이트 히스토리
 
+- **`v3.5.51`**: 구버전 주간 스트립 CSS(`.week-date-strip`, `.day-event-list` 등) 및 `repairs/style-1.css` 구버전 색상 오버라이드 제거
 - **`v3.5.50`**: PC `ESC` 키 팝업 닫기 히스토리 정리 보완, 보수 일정 초안 복원 시 보수 모드 자동 전환, `measurements/style-1.css` 구버전 그라데이션 버튼 블록 및 미사용 레거시 파트 파일 정리
 - **`v3.5.49`**: 사용방법 등 팝업(`dialog`)을 닫을 때 비동기 `popstate`로 인해 이전 탭으로 자동 이동하던 버그 수정
 - **`v3.5.48`**: 전체 코드 리팩토링 및 최적화 — 공통 유틸리티(`YJUtils`) 통합·중복 제거, 달력 날짜 인덱스 메모이제이션, 구버전 다크모드 CSS 제거 및 빌드 CSS 압축 적용
