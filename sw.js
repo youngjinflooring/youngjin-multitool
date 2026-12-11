@@ -1,5 +1,5 @@
 /* 영진플로링 멀티툴 PWA Service Worker — 정적 앱 셸만 캐시하며 API/인증 응답은 절대 캐시하지 않음 */
-const CACHE_NAME = 'youngjin-multitool-v4.0.2';
+const CACHE_NAME = 'youngjin-multitool-v4.0.3';
 const SHELL_ASSETS = [
   './',
   './index.html',
