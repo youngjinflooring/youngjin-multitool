@@ -1,5 +1,5 @@
 /* 영진플로링 멀티툴 PWA Service Worker — 정적 앱 셸만 캐시하며 API/인증 응답은 절대 캐시하지 않음 */
-const CACHE_NAME = 'youngjin-multitool-v4.1.2';
+const CACHE_NAME = 'youngjin-multitool-v4.1.3';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -44,7 +44,7 @@ self.addEventListener('fetch', (event) => {
   // 외부 도메인(Apps Script API, Google 로그인 등)은 Service Worker가 가로채지 않음
   if (url.origin !== self.location.origin) return;
 
-  // HTML/JS/config는 네트워크 우선(최신 배포 즉시 반영), 오프라인 시 캐시 폴백
+  // HTML/JS/config는 캐시 우선 표시 후 백그라운드 최신화(Stale-While-Revalidate)로 현장 체감 속도 개선
   if (
     req.mode === 'navigate' ||
     url.pathname.endsWith('.html') ||
@@ -52,15 +52,22 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.json')
   ) {
     event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html'))),
+      caches.match(req).then((cached) => {
+        const networkUpdate = fetch(req)
+          .then((res) => {
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+            }
+            return res;
+          })
+          .catch(() => null);
+        if (cached) {
+          event.waitUntil(networkUpdate);
+          return cached;
+        }
+        return networkUpdate.then((res) => res || caches.match('./index.html'));
+      }),
     );
     return;
   }
