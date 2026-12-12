@@ -1,6 +1,6 @@
 # 영진플로링 멀티툴 (Youngjin Flooring Multitool)
 
-> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.1.5`**
+> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.1.6`**
 >
 > 🔗 **앱 바로가기**: https://youngjinflooring.github.io/youngjin-multitool/
 
@@ -47,6 +47,7 @@
 
 ## 최근 업데이트 히스토리
 
+- **`v4.1.6`**: 상세 보기 창(`.week-event-dialog .schedule-event`)에 남아 있던 구버전 보라/주황 왼쪽 세로줄(`border-left: 4px`) 레거시 CSS 제거 및 One UI 9.0 카드 스타일 통일
 - **`v4.1.5`**: 상세 창(`#weekEventDialog`/`#siteDetailDialog`) 열릴 때 `현장 정보` 기본 펼침 및 수정 저장 후 열린 상세 창·검색 화면 즉시 갱신, 모바일 주간 달력 주 이동 시 가로 스크롤 초기화, 미사용 `.schedule-tools` 레거시 CSS 정리
 - **`v4.1.4`**: 보수 이력·자동 현장 연결 주소 매칭 고도화(시/도 표기 통일, 괄호·층수·메모 제거, 도로명·동·호수 키 매칭 및 동일 `sourceRow` 보수 이력 연동)
 - **`v4.1.3`**: `현장 정보` 다중 연락처 개별 `tel:` 통화 링크 및 `연락처 복사` 버튼 추가, `보수` 카드 `현장 정보` 보수 내용(`details`) 표시 누락 수정, `sw.js` 캐시 우선 + 백그라운드 갱신(Stale-While-Revalidate) 적용
