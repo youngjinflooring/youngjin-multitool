@@ -1,6 +1,6 @@
 # 영진플로링 멀티툴 (Youngjin Flooring Multitool)
 
-> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.1.0`**
+> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.1.1`**
 >
 > 🔗 **앱 바로가기**: https://youngjinflooring.github.io/youngjin-multitool/
 
@@ -47,6 +47,7 @@
 
 ## 최근 업데이트 히스토리
 
+- **`v4.1.1`**: 일정 로딩 속도 최적화(`getRichTextValues` 조건부 조회 및 `scheduleVersion` 경량 해시 적용), `readChecklistOnly` 취소 행 조회 차단(보안 보완), 일정 화면 불필요한 `⋯ 더보기` 래퍼 제거(`원본 대장` 바로 연결)
 - **`v4.1.0`**: 대규모 구조 리팩토링 — `scripts/build.py` 정식 편입 및 `release.json` 버전 단일화, `dist/`·`docs/archive/` 폴더 정리, `MeasurementService` 모듈 분리 및 `flush()` 일괄 처리 최적화(중복 블록 제거), 대형 JS/CSS 토큰 모듈 분리, `05-schedule-editing` 헬퍼 통합
 - **`v4.0.10`**: `일정·체크리스트 수정` 창에 업체명(`B`열/`C6`)·연락처(`D`열/`N6`)·출입 비밀번호(`E`열/`N7`) 수정 및 제조사 실리콘 명칭 입력 시 자동 체크 연동, 사용방법 안내 최신화, `updateSiteScheduleDates` 타임아웃 25초 연장
 - **`v4.0.9`**: 현장 카드·현장 검색 목록의 `일정 변경` 버튼 문구를 `현장 수정`으로 변경
