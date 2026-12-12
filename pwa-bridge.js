@@ -97,7 +97,7 @@
     'getProductPrices',
     'verifySession',
   ]);
-  const LONG_ACTIONS = new Set(['createSiteChecklist', 'parseChecklistMemo']);
+  const LONG_ACTIONS = new Set(['createSiteChecklist', 'parseChecklistMemo', 'updateSiteScheduleDates']);
 
   async function fetchWithTimeout(url, options, timeoutMs) {
     if (typeof AbortController !== 'function') return fetch(url, options);
