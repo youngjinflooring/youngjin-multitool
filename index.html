@@ -141,7 +141,7 @@ body.pwa-locked > .mobilebar {
 <div class="workspace"><div class="search-actions"><button class="primary" data-analyze>클립보드에서 탐색 →</button><button class="textbtn" id="openPaste">직접 붙여넣기</button><button class="roster-entry" data-view="roster">명단 관리</button></div>
 <section class="panel"><div class="printtitle" id="printTitle"></div><div class="panelhead resulttop"><div><h2>탐색 결과</h2><p class="sub" id="resultMeta">명단과 일정을 준비해주세요.</p></div><div class="resultactions"><button id="export" disabled>CSV 저장</button><button id="print" disabled>인쇄</button></div></div><div class="tabs" role="tablist" aria-label="결과 분류"><button role="tab" class="active" data-tab="unassigned" aria-selected="true">미배치 <span id="nFree">0</span></button><button role="tab" data-tab="assigned" aria-selected="false">배치 <span id="nAssigned">0</span></button><button role="tab" data-tab="review" aria-selected="false">확인 필요 <span id="nReview">0</span></button><button role="tab" data-tab="excluded" aria-selected="false">시공 외 <span id="nExcluded">0</span></button></div><div class="filters"><input id="search" type="search" placeholder="이름, 연락처, 차량번호 검색" aria-label="결과 검색"><select id="typeFilter" aria-label="분류 필터"><option value="">전체 분류</option><option value="자체">자체 시공팀</option><option value="외주">외주 시공팀</option></select></div><div class="list" id="results" role="tabpanel"></div></section></div></section>
 <section id="rosterView" class="hidden"><div class="roster-back"><button data-view="explore">← 시공자 탐색</button></div><div class="toolbar roster-toolbar"><input class="rostersearch" id="rosterSearch" type="search" placeholder="이름·연락처·차량번호 검색" aria-label="명단 검색"><div class="inline"><a class="sheet-edit" href="#" data-sheet-link="workers" target="_blank" rel="noopener noreferrer" aria-label="명단 수정하기 — 구글 스프레드시트 새 탭 열기">명단 수정하기</a><button data-refresh>↻ 명단 업데이트</button><details class="roster-options"><summary>더보기</summary><div><button id="removeCache">기기 명단 삭제</button></div></details></div></div><div class="notice info">‘명단 수정하기’를 누르면 구글 스프레드시트가 새 탭으로 열립니다. 저장 후 이 화면으로 돌아와 ‘명단 업데이트’를 눌러주세요.</div><div class="rostergrid" id="rosterList"></div></section>
-<section id="pricesView" class="hidden" data-ui-version="4.1.3">
+<section id="pricesView" class="hidden" data-ui-version="4.1.4">
  <div class="price-controls">
   <div class="toolbar"><div class="inline"><button class="primary" id="loadPrices">단가표 새로고침</button><a class="sheet-edit" href="#" data-sheet-link="prices" target="_blank" rel="noopener noreferrer">원본 단가표</a></div><span class="sub" id="priceUpdated">저장된 단가표를 확인하는 중…</span></div>
   <div class="price-search"><input type="search" id="priceSearch" placeholder="제품명·브랜드·규격 검색" aria-label="제품 검색"><select id="priceBrand" aria-label="브랜드"><option value="">전체 브랜드</option></select></div>
@@ -834,7 +834,7 @@ window.PriceUI = (function () {
 
 </script>
 
-<footer class="footer"><span><span id="footerContext">영진플로링 멀티툴 · 시공자 탐색</span> <span style="opacity:.6">/ v4.1.3</span></span><span id="footerHint">미배치는 작업 가능 확정이 아닙니다. 휴무·특이사항을 확인해주세요.</span></footer></main></div>
+<footer class="footer"><span><span id="footerContext">영진플로링 멀티툴 · 시공자 탐색</span> <span style="opacity:.6">/ v4.1.4</span></span><span id="footerHint">미배치는 작업 가능 확정이 아닙니다. 휴무·특이사항을 확인해주세요.</span></footer></main></div>
 <nav class="one-bottom-nav" aria-label="모바일 주 메뉴"><button type="button" data-view="explore"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>탐색</button><button type="button" data-view="today"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>오늘</button><button type="button" data-view="schedule"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="4"/><path d="M8 2.8v3M16 2.8v3M3.5 9.5h17"/><circle cx="12" cy="14.8" r="1.2" fill="currentColor" stroke="none"/></svg></span>일정</button><button type="button" data-view="checklist"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg></span>등록</button><button type="button" data-view="prices" aria-label="제품·단가 조회"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 3.5H6.5a3 3 0 0 0-3 3v6.1a2.5 2.5 0 0 0 .7 1.8l6.9 6.9a2.5 2.5 0 0 0 3.5 0l5.7-5.7a2.5 2.5 0 0 0 0-3.5l-6.9-6.9a2.5 2.5 0 0 0-1.8-.7Z"/><circle cx="8.2" cy="8.2" r="1.3" fill="currentColor" stroke="none"/></svg></span>제품·단가</button></nav><div class="mobilebar"><button data-refresh>↻ 명단 갱신</button><button class="primary" data-analyze>클립보드에서 탐색 →</button></div><div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle"><header class="help-header"><h2 id="helpTitle">영진플로링 멀티툴 사용방법</h2><p>처음 시작하는 방법부터 현장 수정·로스율 확인까지</p></header><div class="help-body"><details class="help-topic" open><summary>처음 사용하는 분: 먼저 확인하세요</summary><div class="help-content"><p>회사에서 안내받은 웹앱 주소를 열고 Google 계정으로 로그인하면 30일간 자동 유지됩니다. 모바일은 하단 플로팅 메뉴로 화면을 이동하며, 화면 상단에서 아래로 당겨 새로고침하거나 달력을 좌우로 스와이프해 주·월을 넘길 수 있습니다. 일정의 원본 대장은 일정 화면 상단의 <strong>원본 대장</strong> 버튼으로 열 수 있습니다. 접근·편집 권한 오류가 나오면 담당자에게 사용하는 Google 계정을 알려주세요.</p><ol><li><strong>시공자 탐색</strong>을 사용하려면 먼저 <strong>명단 업데이트</strong>를 누릅니다.</li><li>앱 접속 시 일정을 한 번 자동으로 불러옵니다. <strong>오늘 실측 / 실측·시공 일정</strong>에서 바로 확인하고, 최신 내용이 필요하면 <strong>일정 불러오기</strong>를 누릅니다. 두 화면은 불러온 일정을 함께 사용합니다.</li><li><strong>체크리스트 생성</strong>에서는 메모로 자동 입력하거나 현장 정보를 직접 입력합니다.</li></ol><p class="help-note">시공자 탐색은 ERP에서 복사한 일정 기준입니다. 실측·시공 일정 화면은 현장관리대장 기준이므로, ERP를 붙여넣는 것만으로 대장에 현장이 추가되지는 않습니다.</p></div></details>
 <details class="help-topic"><summary>1. 시공자 탐색과 결과 확인</summary><div class="help-content"><ol><li>이카운트 ERP에서 확인할 날짜의 일정을 조회합니다.</li><li><strong>표 머리글과 해당 날짜의 전체 접수</strong>를 복사합니다. 모바일에서 메뉴까지 함께 복사되어도 분석할 수 있습니다.</li><li>탐색기로 돌아와 <strong>클립보드에서 탐색</strong>을 누릅니다. 읽기 권한을 요청하면 허용합니다.</li><li>클립보드를 읽지 못하면 <strong>직접 붙여넣기</strong> 창에 내용을 붙여넣고 <strong>붙여넣은 내용 탐색</strong>을 누릅니다.</li><li><strong>미배치 → 배치 → 확인 필요 → 시공 외</strong> 탭을 차례로 확인합니다. 이름·연락처·차량번호와 자체·외주 분류로 좁혀 볼 수 있습니다.</li></ol><ul><li><strong>미배치:</strong> 복사한 일정에서 시공 배치가 확인되지 않은 팀입니다. 실제 작업 가능 여부는 휴무·특이사항을 별도로 확인합니다.</li><li><strong>배치:</strong> 시공 일정에서 확인된 팀입니다. 등록된 팀원 한 명이 나오면 같은 팀 전체를 배치로 봅니다.</li><li><strong>확인 필요:</strong> 미등록 이름·오타 의심·여러 현장 접수 등을 원본과 비교합니다. 여러 현장이라고 모두 중복 접수인 것은 아닙니다.</li><li><strong>시공 외:</strong> 자재만·본사화물·직배등록·보관용 등입니다. 주소에 <strong>시공못함</strong>이 적힌 접수만 있는 팀도 배치·미배치에서 제외됩니다.</li></ul><p>결과는 복사한 범위만 반영합니다. 여러 날짜를 함께 복사했다면 날짜 안내를 확인하세요. 필요하면 <strong>CSV 저장</strong> 또는 <strong>인쇄</strong>를 사용합니다.</p></div></details>
@@ -1091,6 +1091,58 @@ const YJUtils = (window.YJUtils = {
         ? crypto.randomUUID()
         : Date.now() + '_' + Math.random().toString(36).slice(2))
     );
+  },
+  addressMatchKeys(v) {
+    const raw = String(v || '')
+      .normalize('NFKC')
+      .split(/\s*(?:공동현관|출입\s*비밀번호|비밀번호|비번|연락처|메모)\s*[:：]/u, 1)[0]
+      .trim();
+    if (!raw) return [];
+    const normSido = (s) =>
+      s
+        .replace(/^(서울특별시|서울시)/, '서울')
+        .replace(/^(경기도)/, '경기')
+        .replace(/^(인천광역시|인천시)/, '인천')
+        .replace(/^(부산광역시|부산시)/, '부산')
+        .replace(/^(대구광역시|대구시)/, '대구')
+        .replace(/^(대전광역시|대전시)/, '대전')
+        .replace(/^(광주광역시|광주시)/, '광주')
+        .replace(/^(울산광역시|울산시)/, '울산')
+        .replace(/^(세종특별자치시|세종시)/, '세종')
+        .replace(/^(강원특별자치도|강원도)/, '강원')
+        .replace(/^(전북특별자치도|전라북도)/, '전북')
+        .replace(/^(전라남도)/, '전남')
+        .replace(/^(충청북도)/, '충북')
+        .replace(/^(충청남도)/, '충남')
+        .replace(/^(경상북도)/, '경북')
+        .replace(/^(경상남도)/, '경남')
+        .replace(/^(제주특별자치도|제주도)/, '제주');
+    const compact = normSido(raw.replace(/[\s,()[\]{}·]/g, '')).toLowerCase();
+    const cleaned = normSido(
+      raw
+        .replace(/\([^)]*\)/g, ' ')
+        .replace(/(?:^|\s)(?:지하\s*)?B?\d{1,2}층(?=$|\s)/gi, ' ')
+        .trim(),
+    )
+      .replace(/[\s,()[\]{}·]/g, '')
+      .toLowerCase();
+    const keys = new Set();
+    if (compact) keys.add(compact);
+    if (cleaned) keys.add(cleaned);
+    const roadMatch = cleaned.match(/([가-힣0-9]+(?:대로|로|길)\d+(?:-\d+)?)/);
+    const dongMatch =
+      cleaned.match(/([a-z0-9]+동)(?=\d+호)/) || cleaned.match(/([a-z0-9]+동)/);
+    const hoMatch = cleaned.match(/(?:지하)?\d+호/);
+    if (roadMatch && hoMatch) {
+      keys.add(roadMatch[1] + '|' + (dongMatch ? dongMatch[1] : '') + hoMatch[0]);
+    }
+    return [...keys];
+  },
+  sameAddress(a, b) {
+    const ka = YJUtils.addressMatchKeys(a);
+    if (!ka.length) return false;
+    const kb = new Set(YJUtils.addressMatchKeys(b));
+    return ka.some((k) => kb.has(k));
   },
   async copyText(text) {
     try {
@@ -2683,14 +2735,19 @@ window.MeasurementUI = (() => {
       .normalize('NFKC')
       .replace(/\s+/g, '')
       .toLowerCase();
+  const addressMatchKeys = (v) =>
+    globalThis.YJUtils?.addressMatchKeys ? YJUtils.addressMatchKeys(v) : [addressKey(v)].filter(Boolean);
+  const sameAddress = (a, b) =>
+    globalThis.YJUtils?.sameAddress ? YJUtils.sameAddress(a, b) : !!(addressKey(a) && addressKey(a) === addressKey(b));
   function repairHistory(site) {
     return sites
       .filter(
         (r) =>
           r.kind === 'repair' &&
-          ((site.kind === 'repair' && r.row === site.row) ||
+          ((site.kind === 'repair' &&
+            (r.row === site.row || (site.sourceRow && r.sourceRow === site.sourceRow))) ||
             (site.kind !== 'repair' && r.sourceRow === site.row) ||
-            (addressKey(site.address) && addressKey(r.address) === addressKey(site.address))),
+            sameAddress(site.address, r.address)),
       )
       .sort(
         (a, b) =>
@@ -2703,7 +2760,7 @@ window.MeasurementUI = (() => {
     return (
       '<section class="site-history"><h3>보수 이력 ' +
       history.length +
-      '건</h3><p class="sub">기존 현장 연결 또는 공백을 제외한 동일 주소 기준입니다. 다른 주소 표기는 통합 검색으로 확인해주세요. 취소된 보수는 제외됩니다.</p>' +
+      '건</h3><p class="sub">기존 현장 연결 또는 정규화된 동일 주소 기준입니다. 취소된 보수는 제외됩니다.</p>' +
       history
         .map(
           (r) =>
@@ -2717,7 +2774,10 @@ window.MeasurementUI = (() => {
             escape(r.details || r.notes || '내용 없음') +
             '</p><small>' +
             escape(
-              site.kind !== 'repair' && r.sourceRow === site.row ? '기존 현장 연결' : '동일 주소',
+              (site.kind !== 'repair' && r.sourceRow === site.row) ||
+                (site.kind === 'repair' && site.sourceRow && r.sourceRow === site.sourceRow)
+                ? '기존 현장 연결'
+                : '동일 주소',
             ) +
             '</small><button type="button" data-site-edit="' +
             r.row +
@@ -2729,7 +2789,8 @@ window.MeasurementUI = (() => {
     );
   }
   function indexRepairHistory() {
-    const byAddress = new Map(), bySource = new Map();
+    const byAddress = new Map(),
+      bySource = new Map();
     const add = (index, key, row) => {
       if (!key) return;
       if (!index.has(key)) index.set(key, []);
@@ -2737,13 +2798,20 @@ window.MeasurementUI = (() => {
     };
     for (const repair of sites) {
       if (repair.kind !== 'repair') continue;
-      add(byAddress, addressKey(repair.address), repair.row);
+      for (const k of addressMatchKeys(repair.address)) add(byAddress, k, repair.row);
       add(bySource, repair.sourceRow, repair.row);
     }
-    return (site) => new Set([
-      ...(byAddress.get(addressKey(site.address)) || []),
-      ...(site.kind === 'repair' ? [site.row] : bySource.get(site.row) || []),
-    ]).size;
+    return (site) => {
+      const matched = new Set(
+        site.kind === 'repair'
+          ? [site.row, ...(site.sourceRow ? bySource.get(site.sourceRow) || [] : [])]
+          : bySource.get(site.row) || [],
+      );
+      for (const k of addressMatchKeys(site.address)) {
+        for (const row of byAddress.get(k) || []) matched.add(row);
+      }
+      return matched.size;
+    };
   }
   function missingSchedule(s, scope) {
     if (s.kind === 'repair') return (scope === 'undated' || scope === 'repair') && !s.repairDate;
@@ -4397,6 +4465,8 @@ window.RepairUI = (function () {
   }
   const normalize = (value) => String(value || '').normalize('NFKC').toLowerCase();
   const addressKey = (value) => normalize(value).replace(/[\s,()]/g, '');
+  const sameAddress = (a, b) =>
+    globalThis.YJUtils?.sameAddress ? YJUtils.sameAddress(a, b) : !!(addressKey(a) && addressKey(a) === addressKey(b));
   function sourceSites() {
     return (window.MeasurementUI?.getSites?.() || []).filter(
       (site) => site.kind !== 'repair' && site.status !== '취소' && !site.workDeleted,
@@ -4409,7 +4479,7 @@ window.RepairUI = (function () {
     const selected = list.find((site) => String(site.row) === previous);
     const matches = query.length ? list.filter((site) =>
       query.every((word) => normalize(site.client + ' ' + site.address).includes(word)) ||
-      addressKey(site.address) === addressKey(by('repairSiteQuery').value)
+      sameAddress(site.address, by('repairSiteQuery').value)
     ).slice(0, 30) : [];
     if (selected && !matches.includes(selected)) matches.unshift(selected);
     by('repairSource').innerHTML = '<option value="">연결 없이 등록</option>' +
@@ -4419,10 +4489,10 @@ window.RepairUI = (function () {
     by('repairSource').value = selected ? previous : '';
   }
   function autoLink() {
-    const address = addressKey(by('rAddress').value);
-    const candidates = address ? sourceSites().filter((site) =>
-      site.workDate && addressKey(site.address) === address
-    ) : [];
+    const rawAddress = by('rAddress').value;
+    const candidates = rawAddress.trim()
+      ? sourceSites().filter((site) => site.workDate && sameAddress(site.address, rawAddress))
+      : [];
     const hint = by('repairMatchHint');
     if (candidates.length === 1) {
       const site = candidates[0];
