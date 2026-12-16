@@ -141,7 +141,7 @@ body.pwa-locked > .mobilebar {
 <div class="workspace"><div class="search-actions"><button class="primary" data-analyze>클립보드에서 탐색 →</button><button class="textbtn" id="openPaste">직접 붙여넣기</button><button class="roster-entry" data-view="roster">명단 관리</button></div>
 <section class="panel"><div class="printtitle" id="printTitle"></div><div class="panelhead resulttop"><div><h2>탐색 결과</h2><p class="sub" id="resultMeta">명단과 일정을 준비해주세요.</p></div><div class="resultactions"><button id="export" disabled>CSV 저장</button><button id="print" disabled>인쇄</button></div></div><div class="tabs" role="tablist" aria-label="결과 분류"><button role="tab" class="active" data-tab="unassigned" aria-selected="true">미배치 <span id="nFree">0</span></button><button role="tab" data-tab="assigned" aria-selected="false">배치 <span id="nAssigned">0</span></button><button role="tab" data-tab="review" aria-selected="false">확인 필요 <span id="nReview">0</span></button><button role="tab" data-tab="excluded" aria-selected="false">시공 외 <span id="nExcluded">0</span></button></div><div class="filters"><input id="search" type="search" placeholder="이름, 연락처, 차량번호 검색" aria-label="결과 검색"><select id="typeFilter" aria-label="분류 필터"><option value="">전체 분류</option><option value="자체">자체 시공팀</option><option value="외주">외주 시공팀</option></select></div><div class="list" id="results" role="tabpanel"></div></section></div></section>
 <section id="rosterView" class="hidden"><div class="roster-back"><button data-view="explore">← 시공자 탐색</button></div><div class="toolbar roster-toolbar"><input class="rostersearch" id="rosterSearch" type="search" placeholder="이름·연락처·차량번호 검색" aria-label="명단 검색"><div class="inline"><a class="sheet-edit" href="#" data-sheet-link="workers" target="_blank" rel="noopener noreferrer" aria-label="명단 수정하기 — 구글 스프레드시트 새 탭 열기">명단 수정하기</a><button data-refresh>↻ 명단 업데이트</button><details class="roster-options"><summary>더보기</summary><div><button id="removeCache">기기 명단 삭제</button></div></details></div></div><div class="notice info">‘명단 수정하기’를 누르면 구글 스프레드시트가 새 탭으로 열립니다. 저장 후 이 화면으로 돌아와 ‘명단 업데이트’를 눌러주세요.</div><div class="rostergrid" id="rosterList"></div></section>
-<section id="pricesView" class="hidden" data-ui-version="4.1.10">
+<section id="pricesView" class="hidden" data-ui-version="4.2.0">
  <div class="price-controls">
   <div class="toolbar"><div class="inline"><button class="primary" id="loadPrices">단가표 새로고침</button><a class="sheet-edit" href="#" data-sheet-link="prices" target="_blank" rel="noopener noreferrer">원본 단가표</a></div><span class="sub" id="priceUpdated">저장된 단가표를 확인하는 중…</span></div>
   <div class="price-search"><input type="search" id="priceSearch" placeholder="제품명·브랜드·규격 검색" aria-label="제품 검색"><select id="priceBrand" aria-label="브랜드"><option value="">전체 브랜드</option></select></div>
@@ -403,6 +403,94 @@ window.PriceUI = (function () {
     if (globalThis.google?.script?.run) el('loadPrices').onclick();
   }
   const feeRate = 0.045;
+  function parseMaterialDimensions(matName) {
+    var s = String(matName || '');
+    var three = s.match(
+      /(\d+(?:\.\d+)?)\s*(?:[tT]|mm)?\s*[*xX×]\s*(\d{2,4})\s*(?:[wW]|mm)?\s*[*xX×]\s*(\d{3,4})/,
+    );
+    if (three) return [Number(three[2]), Number(three[3])];
+    var stripped = s.replace(/\d+(?:\.\d+)?\s*[tT]\s*[*xX×\s]?/g, ' ');
+    var two = stripped.match(/(\d{2,4})\s*(?:[wW]|mm)?\s*[*xX×]\s*(\d{3,4})/);
+    if (two) return [Number(two[1]), Number(two[2])];
+    return [0, 0];
+  }
+
+  function calculateLossRate(name, width, length) {
+    var matName = (name || '').trim();
+    if (!matName) return 0;
+
+    var w = Number(width) || 0;
+    var l = Number(length) || 0;
+
+    if (!w || !l) {
+      var three = matName.match(
+        /(\d+(?:\.\d+)?)\s*(?:[tT]|mm)?\s*[*xX×]\s*(\d{2,4})\s*(?:[wW]|mm)?\s*[*xX×]\s*(\d{3,4})/,
+      );
+      if (three) {
+        w = Number(three[2]);
+        l = Number(three[3]);
+      } else {
+        var stripped = matName.replace(/\d+(?:\.\d+)?\s*[tT]\s*[*xX×\s]?/g, ' ');
+        var two = stripped.match(/(\d{2,4})\s*(?:[wW]|mm)?\s*[*xX×]\s*(\d{3,4})/);
+        if (two) {
+          w = Number(two[1]);
+          l = Number(two[2]);
+        }
+      }
+    }
+
+    if (w > l && l > 0) {
+      var temp = w;
+      w = l;
+      l = temp;
+    }
+
+    // 1) 규격(폭 x 길이) 기반 복합 판별 (최우선)
+    if (w > 0 && l > 0) {
+      // 600~900 * 600~900 (정사각·대형 타일) -> 20%
+      if (w >= 550 && w <= 950 && l >= 550 && l <= 950) return 20;
+      // 600~700 * 1200 근사치 -> 20%
+      if (w >= 550 && w <= 750 && l >= 1100 && l <= 1350) return 20;
+      // 길이 1600mm 이상 & 폭 300mm 이하 (장축·초광폭·원목) -> 15%
+      if (l >= 1550 && w <= 300) return 15;
+      // 중형 사각·타일 (예: 395*790, 450*900) -> 15%
+      if (w >= 300 && w <= 500 && l >= 650 && l <= 950) return 15;
+      // 120~200 * 1200 근사치 (광폭·그랜드) -> 10%
+      if (w >= 120 && w <= 210 && l >= 1050 && l <= 1350) return 10;
+      // 90~115 * 800~1000 (일반 강마루) -> 8%
+      if (w >= 85 && w <= 119 && l >= 700 && l <= 1050) return 8;
+      return 20;
+    }
+
+    // 2) 규격이 없을 때 특정 제품명 판별
+    if (matName.indexOf('에디톤') >= 0 || /editone/i.test(matName)) {
+      if (matName.indexOf('600') >= 0) return 20;
+      return 15;
+    }
+    if (matName.indexOf('마뷸러스 젠') >= 0 || matName.indexOf('마뷸러스젠') >= 0) return 15;
+
+    // 3) 제품 키워드 기반 폴백
+    if (
+      matName.indexOf('그란데') >= 0 ||
+      matName.indexOf('사각') >= 0 ||
+      matName.indexOf('스퀘어') >= 0 ||
+      matName.indexOf('테라스') >= 0 ||
+      matName.indexOf('장축') >= 0 ||
+      matName.indexOf('초광폭') >= 0 ||
+      matName.indexOf('라르고') >= 0
+    )
+      return 15;
+    if (
+      matName.indexOf('광폭') >= 0 ||
+      matName.indexOf('그랜드') >= 0 ||
+      matName.indexOf('텍스쳐') >= 0 ||
+      matName.indexOf('블랙라벨') >= 0
+    )
+      return 10;
+    if (matName.indexOf('강마루') >= 0 || matName.indexOf('나투스진') >= 0) return 8;
+
+    return 20;
+  }
   function settlement(amount) {
     return typeof amount === 'number' && Number.isFinite(amount) ? amount * (1 - feeRate) : null;
   }
@@ -517,9 +605,14 @@ window.PriceUI = (function () {
       el('togglePriceFav').setAttribute('aria-pressed', String(active));
       el('togglePriceFav').textContent = active ? '★' : '☆';
     }
+    const expectedLoss = calculateLossRate(
+      [p.brand, p.name, p.spec].filter(Boolean).join(' '),
+      0,
+      0,
+    );
     el('priceTitle').textContent = p.name;
     el('priceSpec').textContent =
-      p.brand + ' · ' + (p.spec || '규격 미등록') + ' · 원본 ' + p.row + '행 · 단가 화면 v3.3.7';
+      p.brand + ' · ' + (p.spec || '규격 미등록') + ' · 예상 로스율 ' + expectedLoss + '% · 원본 ' + p.row + '행';
     el('priceFacts').innerHTML =
       '<div class="price-facts">' +
       [
@@ -815,7 +908,43 @@ window.PriceUI = (function () {
   if (document.readyState === 'loading')
     document.addEventListener('DOMContentLoaded', startPrices, { once: true });
   else startPrices();
+  function findProductSpec(queryName) {
+    const q = String(queryName || '')
+      .normalize('NFKC')
+      .replace(/\s+/g, '')
+      .toLowerCase();
+    if (!q || q.length < 2) return null;
+    if (!products.length) restorePrices();
+    if (!products.length) return null;
+    const norm = (s) =>
+      String(s || '')
+        .normalize('NFKC')
+        .replace(/\s+/g, '')
+        .toLowerCase();
+    const withSpec = products.filter((p) => p && p.spec && p.name);
+    const exact = withSpec.find((p) => {
+      const pn = norm(p.name);
+      const full = norm((p.brand || '') + p.name);
+      return q === pn || q === full || q.includes(pn);
+    });
+    if (exact) return { spec: exact.spec, area: exact.area, name: exact.name };
+    const partials = withSpec.filter((p) => norm(p.name).includes(q));
+    if (partials.length === 1) {
+      return { spec: partials[0].spec, area: partials[0].area, name: partials[0].name };
+    }
+    if (partials.length > 1) {
+      const rates = new Set(
+        partials.map((p) => calculateLossRate([p.brand, p.name, p.spec].join(' '), 0, 0)),
+      );
+      if (rates.size === 1) {
+        return { spec: partials[0].spec, area: partials[0].area, name: partials[0].name };
+      }
+    }
+    return null;
+  }
+
   return {
+    findProductSpec,
     reload() {
       fetchPrices(false);
     },
@@ -834,7 +963,7 @@ window.PriceUI = (function () {
 
 </script>
 
-<footer class="footer"><span><span id="footerContext">영진플로링 멀티툴 · 시공자 탐색</span> <span style="opacity:.6">/ v4.1.10</span></span><span id="footerHint">미배치는 작업 가능 확정이 아닙니다. 휴무·특이사항을 확인해주세요.</span></footer></main></div>
+<footer class="footer"><span><span id="footerContext">영진플로링 멀티툴 · 시공자 탐색</span> <span style="opacity:.6">/ v4.2.0</span></span><span id="footerHint">미배치는 작업 가능 확정이 아닙니다. 휴무·특이사항을 확인해주세요.</span></footer></main></div>
 <nav class="one-bottom-nav" aria-label="모바일 주 메뉴"><button type="button" data-view="explore"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>탐색</button><button type="button" data-view="today"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>오늘</button><button type="button" data-view="schedule"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="4"/><path d="M8 2.8v3M16 2.8v3M3.5 9.5h17"/><circle cx="12" cy="14.8" r="1.2" fill="currentColor" stroke="none"/></svg></span>일정</button><button type="button" data-view="checklist"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg></span>등록</button><button type="button" data-view="prices" aria-label="제품·단가 조회"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 3.5H6.5a3 3 0 0 0-3 3v6.1a2.5 2.5 0 0 0 .7 1.8l6.9 6.9a2.5 2.5 0 0 0 3.5 0l5.7-5.7a2.5 2.5 0 0 0 0-3.5l-6.9-6.9a2.5 2.5 0 0 0-1.8-.7Z"/><circle cx="8.2" cy="8.2" r="1.3" fill="currentColor" stroke="none"/></svg></span>제품·단가</button></nav><div class="mobilebar"><button data-refresh>↻ 명단 갱신</button><button class="primary" data-analyze>클립보드에서 탐색 →</button></div><div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle"><header class="help-header"><h2 id="helpTitle">영진플로링 멀티툴 사용방법</h2><p>처음 시작하는 방법부터 현장 수정·로스율 확인까지</p></header><div class="help-body"><details class="help-topic" open><summary>처음 사용하는 분: 먼저 확인하세요</summary><div class="help-content"><p>회사에서 안내받은 웹앱 주소를 열고 Google 계정으로 로그인하면 30일간 자동 유지됩니다. 모바일은 하단 플로팅 메뉴로 화면을 이동하며, 화면 상단에서 아래로 당겨 새로고침하거나 달력을 좌우로 스와이프해 주·월을 넘길 수 있습니다. 일정의 원본 대장은 일정 화면 상단의 <strong>원본 대장</strong> 버튼으로 열 수 있습니다. 접근·편집 권한 오류가 나오면 담당자에게 사용하는 Google 계정을 알려주세요.</p><ol><li><strong>시공자 탐색</strong>을 사용하려면 먼저 <strong>명단 업데이트</strong>를 누릅니다.</li><li>앱 접속 시 일정을 한 번 자동으로 불러옵니다. <strong>오늘 실측 / 실측·시공 일정</strong>에서 바로 확인하고, 최신 내용이 필요하면 <strong>일정 불러오기</strong>를 누릅니다. 두 화면은 불러온 일정을 함께 사용합니다.</li><li><strong>체크리스트 생성</strong>에서는 메모로 자동 입력하거나 현장 정보를 직접 입력합니다.</li></ol><p class="help-note">시공자 탐색은 ERP에서 복사한 일정 기준입니다. 실측·시공 일정 화면은 현장관리대장 기준이므로, ERP를 붙여넣는 것만으로 대장에 현장이 추가되지는 않습니다.</p></div></details>
 <details class="help-topic"><summary>1. 시공자 탐색과 결과 확인</summary><div class="help-content"><ol><li>이카운트 ERP에서 확인할 날짜의 일정을 조회합니다.</li><li><strong>표 머리글과 해당 날짜의 전체 접수</strong>를 복사합니다. 모바일에서 메뉴까지 함께 복사되어도 분석할 수 있습니다.</li><li>탐색기로 돌아와 <strong>클립보드에서 탐색</strong>을 누릅니다. 읽기 권한을 요청하면 허용합니다.</li><li>클립보드를 읽지 못하면 <strong>직접 붙여넣기</strong> 창에 내용을 붙여넣고 <strong>붙여넣은 내용 탐색</strong>을 누릅니다.</li><li><strong>미배치 → 배치 → 확인 필요 → 시공 외</strong> 탭을 차례로 확인합니다. 이름·연락처·차량번호와 자체·외주 분류로 좁혀 볼 수 있습니다.</li></ol><ul><li><strong>미배치:</strong> 복사한 일정에서 시공 배치가 확인되지 않은 팀입니다. 실제 작업 가능 여부는 휴무·특이사항을 별도로 확인합니다.</li><li><strong>배치:</strong> 시공 일정에서 확인된 팀입니다. 등록된 팀원 한 명이 나오면 같은 팀 전체를 배치로 봅니다.</li><li><strong>확인 필요:</strong> 미등록 이름·오타 의심·여러 현장 접수 등을 원본과 비교합니다. 여러 현장이라고 모두 중복 접수인 것은 아닙니다.</li><li><strong>시공 외:</strong> 자재만·본사화물·직배등록·보관용 등입니다. 주소에 <strong>시공못함</strong>이 적힌 접수만 있는 팀도 배치·미배치에서 제외됩니다.</li></ul><p>결과는 복사한 범위만 반영합니다. 여러 날짜를 함께 복사했다면 날짜 안내를 확인하세요. 필요하면 <strong>CSV 저장</strong> 또는 <strong>인쇄</strong>를 사용합니다.</p></div></details>
@@ -3680,90 +3809,118 @@ window.MeasurementUI = (() => {
       setScheduleEditBusy(false);
     }
   }
-  function calculateLossRate(name, width, length) {
-    const matName = (name || '').trim();
+  function parseMaterialDimensions(matName) {
+    var s = String(matName || '');
+    var three = s.match(
+      /(\d+(?:\.\d+)?)\s*(?:[tT]|mm)?\s*[*xX×]\s*(\d{2,4})\s*(?:[wW]|mm)?\s*[*xX×]\s*(\d{3,4})/,
+    );
+    if (three) return [Number(three[2]), Number(three[3])];
+    var stripped = s.replace(/\d+(?:\.\d+)?\s*[tT]\s*[*xX×\s]?/g, ' ');
+    var two = stripped.match(/(\d{2,4})\s*(?:[wW]|mm)?\s*[*xX×]\s*(\d{3,4})/);
+    if (two) return [Number(two[1]), Number(two[2])];
+    return [0, 0];
+  }
 
-    // 자재명이 없으면 로스율을 계산하지 않고 0(미기입) 반환
+  function calculateLossRate(name, width, length) {
+    var matName = (name || '').trim();
     if (!matName) return 0;
 
-    let w = Number(width) || 0;
-    let l = Number(length) || 0;
+    var w = Number(width) || 0;
+    var l = Number(length) || 0;
 
-    if ((!w || !l) && matName) {
-      const sizeMatch = matName.match(/(\d{2,4})\s*(?:[wW]|mm)?\s*[*xX×]\s*(\d{3,4})/);
-      if (sizeMatch) {
-        w = Number(sizeMatch[1]);
-        l = Number(sizeMatch[2]);
+    if (!w || !l) {
+      var three = matName.match(
+        /(\d+(?:\.\d+)?)\s*(?:[tT]|mm)?\s*[*xX×]\s*(\d{2,4})\s*(?:[wW]|mm)?\s*[*xX×]\s*(\d{3,4})/,
+      );
+      if (three) {
+        w = Number(three[2]);
+        l = Number(three[3]);
+      } else {
+        var stripped = matName.replace(/\d+(?:\.\d+)?\s*[tT]\s*[*xX×\s]?/g, ' ');
+        var two = stripped.match(/(\d{2,4})\s*(?:[wW]|mm)?\s*[*xX×]\s*(\d{3,4})/);
+        if (two) {
+          w = Number(two[1]);
+          l = Number(two[2]);
+        }
       }
     }
 
     if (w > l && l > 0) {
-      const temp = w;
+      var temp = w;
       w = l;
       l = temp;
     }
 
-    // 1) 에디톤(EDITONE) 제품 로스율 우선 판별 (450*900 -> 15%, 600*600 -> 20%)
-    if (matName.includes('에디톤') || /editone/i.test(matName)) {
-      if (w === 600 && l === 600) return 20;
-      if (w === 450 && l === 900) return 15;
-      if (matName.includes('600')) return 20;
-      if (matName.includes('450') || matName.includes('900')) return 15;
-      return 15;
-    }
-
-    // 2) 마뷸러스 젠
-    if (matName.includes('마뷸러스 젠') || matName.includes('마뷸러스젠')) return 15;
-
-    // 3) 규격(폭 x 길이) 기반 판별
+    // 1) 규격(폭 x 길이) 기반 복합 판별 (최우선)
     if (w > 0 && l > 0) {
-      if (w === 600 && l === 600) return 20;
-      if (w === 450 && l === 900) return 15;
-      if (w >= 325 && w <= 400 && l >= 700 && l <= 810) return 15;
-      if (w >= 95 && w <= 115 && l >= 700 && l <= 900) return 8;
-      if (w >= 120 && w <= 192 && l >= 1100 && l <= 1300) return 10;
-      if (w >= 190 && w <= 250 && l >= 1500 && l <= 2500) return 15;
+      // 600~900 * 600~900 (정사각·대형 타일) -> 20%
+      if (w >= 550 && w <= 950 && l >= 550 && l <= 950) return 20;
+      // 600~700 * 1200 근사치 -> 20%
+      if (w >= 550 && w <= 750 && l >= 1100 && l <= 1350) return 20;
+      // 길이 1600mm 이상 & 폭 300mm 이하 (장축·초광폭·원목) -> 15%
+      if (l >= 1550 && w <= 300) return 15;
+      // 중형 사각·타일 (예: 395*790, 450*900) -> 15%
+      if (w >= 300 && w <= 500 && l >= 650 && l <= 950) return 15;
+      // 120~200 * 1200 근사치 (광폭·그랜드) -> 10%
+      if (w >= 120 && w <= 210 && l >= 1050 && l <= 1350) return 10;
+      // 90~115 * 800~1000 (일반 강마루) -> 8%
+      if (w >= 85 && w <= 119 && l >= 700 && l <= 1050) return 8;
       return 20;
     }
 
-    // 4) 제품 키워드 기반 판별
+    // 2) 규격이 없을 때 특정 제품명 판별
+    if (matName.indexOf('에디톤') >= 0 || /editone/i.test(matName)) {
+      if (matName.indexOf('600') >= 0) return 20;
+      return 15;
+    }
+    if (matName.indexOf('마뷸러스 젠') >= 0 || matName.indexOf('마뷸러스젠') >= 0) return 15;
+
+    // 3) 제품 키워드 기반 폴백
     if (
-      matName.includes('그란데') ||
-      matName.includes('사각') ||
-      matName.includes('스퀘어') ||
-      matName.includes('테라스')
+      matName.indexOf('그란데') >= 0 ||
+      matName.indexOf('사각') >= 0 ||
+      matName.indexOf('스퀘어') >= 0 ||
+      matName.indexOf('테라스') >= 0 ||
+      matName.indexOf('장축') >= 0 ||
+      matName.indexOf('초광폭') >= 0 ||
+      matName.indexOf('라르고') >= 0
     )
       return 15;
-    if (matName.includes('장축') || matName.includes('초광폭') || matName.includes('라르고'))
-      return 15;
     if (
-      matName.includes('광폭') ||
-      matName.includes('그랜드') ||
-      matName.includes('텍스쳐') ||
-      matName.includes('블랙라벨')
+      matName.indexOf('광폭') >= 0 ||
+      matName.indexOf('그랜드') >= 0 ||
+      matName.indexOf('텍스쳐') >= 0 ||
+      matName.indexOf('블랙라벨') >= 0
     )
       return 10;
-    if (matName.includes('강마루') || matName.includes('나투스진')) return 8;
+    if (matName.indexOf('강마루') >= 0 || matName.indexOf('나투스진') >= 0) return 8;
 
     return 20;
   }
-
   function refreshLoss(index) {
     const name = by('mMaterial' + index).value.trim(),
-      rate = calculateLossRate(name, by('mWidth' + index).value, by('mLength' + index).value),
+      w = by('mWidth' + index).value,
+      l = by('mLength' + index).value;
+    let lookupSpec = '';
+    if (name && !w && !l && !parseMaterialDimensions(name)[0]) {
+      const hit = window.PriceUI?.findProductSpec?.(name);
+      if (hit?.spec) lookupSpec = hit.spec;
+    }
+    const rate = calculateLossRate(lookupSpec ? name + ' ' + lookupSpec : name, w, l),
       manual = by('mLossMode' + index).value === 'manual',
       field = by('mLoss' + index);
     field.readOnly = !manual;
     field.required = manual && !!name;
     if (!manual) field.value = name ? String(rate) : '';
     by('mLossHint' + index).textContent = name
-      ? '기존 자재·규격 규칙: ' +
+      ? '적용 로스율: ' +
         rate +
         '%' +
+        (lookupSpec ? ' (단가표 규격 ' + lookupSpec + ' 참조)' : '') +
         (manual
           ? ' · 직접 입력한 로스율을 적용합니다.'
           : ' · 이 값을 체크리스트와 대장에 적용합니다.')
-      : '자재를 입력하면 기존 규칙으로 로스율을 계산합니다.';
+      : '자재를 입력하면 규격·단가표 기준으로 로스율을 계산합니다.';
   }
   const fields = {
     clientName: 'mClient',
@@ -3907,14 +4064,29 @@ window.MeasurementUI = (() => {
     data.materials = [];
     for (let i = 1; i <= 2; i++) {
       const name = by('mMaterial' + i).value.trim();
-      if (name)
+      if (name) {
+        let width = Number(by('mWidth' + i).value) || 0,
+          length = Number(by('mLength' + i).value) || 0,
+          boxM2 = Number(by('mBox' + i).value) || 0;
+        if (!width && !length && !parseMaterialDimensions(name)[0]) {
+          const hit = window.PriceUI?.findProductSpec?.(name);
+          if (hit?.spec) {
+            const dims = parseMaterialDimensions(hit.spec);
+            if (dims[0] && dims[1]) {
+              width = dims[0];
+              length = dims[1];
+            }
+          }
+          if (!boxM2 && hit?.area > 0) boxM2 = hit.area;
+        }
         data.materials.push({
           name,
-          width: Number(by('mWidth' + i).value) || 0,
-          length: Number(by('mLength' + i).value) || 0,
-          boxM2: Number(by('mBox' + i).value) || 0,
+          width,
+          length,
+          boxM2,
           ...(by('mLossMode' + i).value === 'manual' ? { lossRate: by('mLoss' + i).value } : {}),
         });
+      }
     }
     return data;
   }
