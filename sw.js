@@ -1,5 +1,5 @@
 /* 영진플로링 멀티툴 PWA Service Worker — 정적 앱 셸만 캐시하며 API/인증 응답은 절대 캐시하지 않음 */
-const CACHE_NAME = 'youngjin-multitool-v4.2.2';
+const CACHE_NAME = 'youngjin-multitool-v4.2.3';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -30,7 +30,7 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))),
+        Promise.all(keys.filter((k) => k.startsWith('youngjin-multitool-v') && k !== CACHE_NAME).map((k) => caches.delete(k))),
       )
       .then(() => self.clients.claim()),
   );
@@ -42,7 +42,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   // 외부 도메인(Apps Script API, Google 로그인 등)은 Service Worker가 가로채지 않음
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
 
   // HTML/JS/config는 캐시 우선 표시 후 백그라운드 최신화(Stale-While-Revalidate)로 현장 체감 속도 개선
   if (
@@ -52,7 +52,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.json')
   ) {
     event.respondWith(
-      caches.match(req).then((cached) => {
+      caches.match(req, { cacheName: CACHE_NAME }).then((cached) => {
         const networkUpdate = fetch(req)
           .then((res) => {
             if (res && res.ok) {
@@ -66,7 +66,7 @@ self.addEventListener('fetch', (event) => {
           event.waitUntil(networkUpdate);
           return cached;
         }
-        return networkUpdate.then((res) => res || caches.match('./index.html'));
+        return networkUpdate.then((res) => res || (req.mode === 'navigate' ? caches.match('./index.html', { cacheName: CACHE_NAME }) : Response.error()));
       }),
     );
     return;
@@ -74,7 +74,7 @@ self.addEventListener('fetch', (event) => {
 
   // 아이콘 등 정적 리소스는 캐시 우선
   event.respondWith(
-    caches.match(req).then(
+    caches.match(req, { cacheName: CACHE_NAME }).then(
       (hit) =>
         hit ||
         fetch(req).then((res) => {

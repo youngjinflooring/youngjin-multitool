@@ -17,6 +17,36 @@
   let sessionUser = null;
   let deferredBootCalls = [];
   let appBooted = false;
+  let sessionEnded = false;
+
+  function clearPrivateCache() {
+    try {
+      const keys = Object.keys(localStorage).filter(key =>
+        key.startsWith('youngjin-schedules-v1:') ||
+        /^youngjin-(workers|product-prices|price-favs|checklist-draft|repair-draft)-v[0-9]+$/.test(key)
+      );
+      for (const key of keys) localStorage.removeItem(key);
+    } catch (e) {}
+  }
+
+  function lockAndReload() {
+    if (sessionEnded) return;
+    sessionEnded = true;
+    sessionToken = '';
+    sessionUser = null;
+    appBooted = false;
+    deferredBootCalls = [];
+    document.body?.classList.add('pwa-locked');
+    document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
+    window.location.reload();
+  }
+
+  window.addEventListener('storage', event => {
+    if (event.storageArea !== localStorage) return;
+    if (event.key === null || (event.key === PERSIST_KEY && !event.newValue)) {
+      lockAndReload();
+    }
+  });
 
   const ACTIONS = [
     'getWorkers',
@@ -81,8 +111,12 @@
     try {
       saved = localStorage.getItem(PERSIST_KEY) || '';
     } catch (e) {}
+    if (!isSessionFresh(saved)) {
+      clearPrivateCache();
+      return;
+    }
     const meta = readSavedMeta();
-    if (isSessionFresh(saved) && meta && meta.cacheScope) {
+    if (meta && meta.cacheScope) {
       sessionToken = saved;
       sessionUser = meta;
       appBooted = true;
@@ -111,6 +145,7 @@
   }
 
   async function callApi(action, args, authOverride) {
+    if (sessionEnded) throw new Error('로그아웃된 세션입니다.');
     if (!API_URL) {
       throw new Error('config.js에 Apps Script API_URL이 설정되지 않았습니다.');
     }
@@ -134,6 +169,7 @@
     let response = null;
     let lastErr = null;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      if (sessionEnded) throw new Error('로그아웃된 세션입니다.');
       try {
         response = await fetchWithTimeout(
           API_URL,
@@ -162,6 +198,7 @@
       throw new Error('네트워크 연결이 불안정합니다. 잠시 후 다시 시도해주세요.');
     }
     const text = await response.text();
+    if (sessionEnded) throw new Error('로그아웃된 세션입니다.');
     let payload;
     try {
       payload = JSON.parse(text);
@@ -171,6 +208,7 @@
     if (!payload || payload.ok !== true) {
       const code = payload?.code || '';
       const msg = payload?.error || '서버 요청이 실패했습니다.';
+      if (body.sessionToken && body.sessionToken !== sessionToken) throw new Error(msg);
       if (code === 'AUTH_MISSING' || code === 'AUTH_EXPIRED' || code === 'FORBIDDEN') {
         clearSession();
         showAuthGate(msg, true);
@@ -182,15 +220,18 @@
   }
 
   function clearSession() {
+    const shouldReload = appBooted || !!sessionToken;
     sessionToken = '';
     sessionUser = null;
     appBooted = false;
+    clearPrivateCache();
     try {
       localStorage.removeItem(PERSIST_KEY);
       localStorage.removeItem(META_KEY);
       sessionStorage.removeItem(LEGACY_KEY);
     } catch (e) {}
     updateAccountBadge();
+    if (shouldReload) lockAndReload();
   }
 
   function applySheetUrls(urls) {
@@ -227,7 +268,7 @@
   function showAuthGate(msg, isError) {
     const gate = document.getElementById('pwaAuthGate');
     if (gate) gate.classList.remove('hidden');
-    document.body.classList.add('pwa-locked');
+    document.body?.classList.add('pwa-locked');
     setAuthStatus(msg, isError);
   }
 
@@ -239,6 +280,7 @@
   }
 
   function finishBoot(info) {
+    if (sessionEnded) return;
     if (info.sessionToken) {
       sessionToken = info.sessionToken;
       try {
@@ -282,6 +324,7 @@
       const info = await callApi('verifySession', [], { sessionToken: savedToken });
       finishBoot(info);
     } catch (err) {
+      if (sessionEnded) return;
       clearSession();
       showAuthGate(err.message || '다시 로그인해주세요.', true);
       initGoogleButton();
@@ -499,6 +542,7 @@
       if (!sessionUser.verifiedAt || Date.now() - sessionUser.verifiedAt > SLIDE_REFRESH_MS) {
         callApi('verifySession', [], { sessionToken })
           .then((info) => {
+            if (sessionEnded || !appBooted) return;
             if (info.sessionToken) {
               sessionToken = info.sessionToken;
               try {
