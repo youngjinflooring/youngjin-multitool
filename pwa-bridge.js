@@ -23,7 +23,7 @@
     try {
       const keys = Object.keys(localStorage).filter(key =>
         key.startsWith('youngjin-schedules-v1:') ||
-        /^youngjin-(workers|product-prices|price-favs|checklist-draft|repair-draft)-v[0-9]+$/.test(key)
+        /^youngjin-(workers|product-prices|price-favs|checklist-draft|repair-draft|visit-draft)-v[0-9]+$/.test(key)
       );
       for (const key of keys) localStorage.removeItem(key);
     } catch (e) {}
