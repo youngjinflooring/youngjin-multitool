@@ -1,6 +1,6 @@
 # 영진플로링 멀티툴 (Youngjin Flooring Multitool)
 
-> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.2.4`**
+> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.2.5`**
 >
 > 🔗 **앱 바로가기**: https://youngjinflooring.github.io/youngjin-multitool/
 
@@ -47,6 +47,7 @@
 
 ## 최근 업데이트 히스토리
 
+- **`v4.2.5`** — 시공지시서 `영업사원` 번호 혼입 방지, `pwa-bridge.js` 읽기 요청 중복 병합(In-Flight Deduplication), `PriceService` 시트 ID 속성(`PRICE_SPREADSHEET_ID`) 지원, `scripts/build.py` 자동 CSS 중괄호 검증 내장, 서버 공용 유틸(`shared/server-utils.part.js`) 통합 및 대형 JS 파일 분할·미사용 `.roster-options` CSS 정리
 - **`v4.2.4`** — 시공지시서 메모 분석 시 `품목코드` 열(예: `나투스진그란데-31`, `탄성형마감37` 등) 사전 제거 및 파싱 결과 후처리 필터링 적용, `참조` 업체명 추출 시 탭 뒤 `공동,세대비번` 분리 처리
 - **`v4.2.3`** — 로그아웃 시 업무 캐시 정리, 다른 탭 잠금 및 지연 응답 차단
 - **`v4.2.2`** — UI 일관성 마감(`impeccable`·`ui-ux-pro-max` 기준): 탐색 빈 화면·맨 위로 버튼·명단 업데이트·즐겨찾기 별 아이콘 One UI 9.0 SVG 통일, 단가 계산기 장문 안내 접이식 정리(결과 즉시 노출), 명단 관리 1개짜리 `더보기` 래퍼 제거, PC 사이드바 영문 eyebrow 정리

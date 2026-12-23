@@ -132,6 +132,7 @@
     'verifySession',
   ]);
   const LONG_ACTIONS = new Set(['createSiteChecklist', 'parseChecklistMemo', 'updateSiteScheduleDates']);
+  const inflightReads = new Map();
 
   async function fetchWithTimeout(url, options, timeoutMs) {
     if (typeof AbortController !== 'function') return fetch(url, options);
@@ -145,6 +146,20 @@
   }
 
   async function callApi(action, args, authOverride) {
+    if (!authOverride && READ_ONLY_ACTIONS.has(action) && action !== 'verifySession') {
+      const dedupeKey = action + ':' + JSON.stringify(args || []);
+      const existing = inflightReads.get(dedupeKey);
+      if (existing) return existing;
+      const promise = executeCallApi(action, args, authOverride).finally(() => {
+        if (inflightReads.get(dedupeKey) === promise) inflightReads.delete(dedupeKey);
+      });
+      inflightReads.set(dedupeKey, promise);
+      return promise;
+    }
+    return executeCallApi(action, args, authOverride);
+  }
+
+  async function executeCallApi(action, args, authOverride) {
     if (sessionEnded) throw new Error('로그아웃된 세션입니다.');
     if (!API_URL) {
       throw new Error('config.js에 Apps Script API_URL이 설정되지 않았습니다.');
