@@ -19,15 +19,65 @@
   let appBooted = false;
   let sessionEnded = false;
 
-  function clearPrivateCache() {
-    try {
-      const keys = Object.keys(localStorage).filter(key =>
-        key.startsWith('youngjin-schedules-v1:') ||
-        /^youngjin-(workers|product-prices|price-favs|checklist-draft|repair-draft|visit-draft)-v[0-9]+$/.test(key)
-      );
-      for (const key of keys) localStorage.removeItem(key);
-    } catch (e) {}
-  }
+  const AuthStorage = {
+    clearPrivateCache() {
+      try {
+        globalThis._yjSummaryCache?.clear?.();
+        const keys = Object.keys(localStorage).filter(
+          (key) =>
+            key.startsWith('youngjin-schedules-v1:') ||
+            /^youngjin-(workers|product-prices|price-favs|checklist-draft|repair-draft|visit-draft)-v[0-9]+$/.test(
+              key,
+            ),
+        );
+        for (const key of keys) localStorage.removeItem(key);
+      } catch (e) {}
+    },
+    parseSessionExp(token) {
+      try {
+        const part = String(token || '').split('.')[0];
+        if (!part) return 0;
+        const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+        const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+        const bytes = Uint8Array.from(atob(b64 + pad), (c) => c.charCodeAt(0));
+        const json = JSON.parse(new TextDecoder().decode(bytes));
+        return Number(json.exp || 0);
+      } catch (e) {
+        return 0;
+      }
+    },
+    isSessionFresh(token) {
+      return !!token && this.parseSessionExp(token) > Date.now() / 1000 + 60;
+    },
+    readSavedMeta() {
+      try {
+        const raw = localStorage.getItem(META_KEY);
+        if (!raw) return null;
+        const m = JSON.parse(raw);
+        return m && typeof m.email === 'string' && typeof m.cacheScope === 'string' ? m : null;
+      } catch (e) {
+        return null;
+      }
+    },
+    saveMeta(info) {
+      try {
+        localStorage.setItem(
+          META_KEY,
+          JSON.stringify({
+            email: info.email || '',
+            name: info.name || '',
+            cacheScope: info.cacheScope || '',
+            sheetUrls: info.sheetUrls || null,
+            verifiedAt: Date.now(),
+          }),
+        );
+      } catch (e) {}
+    },
+  };
+  const clearPrivateCache = () => AuthStorage.clearPrivateCache();
+  const isSessionFresh = (token) => AuthStorage.isSessionFresh(token);
+  const readSavedMeta = () => AuthStorage.readSavedMeta();
+  const saveMeta = (info) => AuthStorage.saveMeta(info);
 
   function lockAndReload() {
     if (sessionEnded) return;
@@ -36,6 +86,7 @@
     sessionUser = null;
     appBooted = false;
     deferredBootCalls = [];
+    globalThis._yjSummaryCache?.clear?.();
     document.body?.classList.add('pwa-locked');
     document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
     window.location.reload();
@@ -58,51 +109,6 @@
     'saveRepairSchedule',
     'completeRepairSchedule',
   ];
-
-  function parseSessionExp(token) {
-    try {
-      const part = String(token || '').split('.')[0];
-      if (!part) return 0;
-      const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
-      const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
-      const bytes = Uint8Array.from(atob(b64 + pad), (c) => c.charCodeAt(0));
-      const json = JSON.parse(new TextDecoder().decode(bytes));
-      return Number(json.exp || 0);
-    } catch (e) {
-      return 0;
-    }
-  }
-
-  function isSessionFresh(token) {
-    if (!token) return false;
-    return parseSessionExp(token) > Date.now() / 1000 + 60;
-  }
-
-  function readSavedMeta() {
-    try {
-      const raw = localStorage.getItem(META_KEY);
-      if (!raw) return null;
-      const m = JSON.parse(raw);
-      return m && typeof m.email === 'string' && typeof m.cacheScope === 'string' ? m : null;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function saveMeta(info) {
-    try {
-      localStorage.setItem(
-        META_KEY,
-        JSON.stringify({
-          email: info.email || '',
-          name: info.name || '',
-          cacheScope: info.cacheScope || '',
-          sheetUrls: info.sheetUrls || null,
-          verifiedAt: Date.now(),
-        }),
-      );
-    } catch (e) {}
-  }
 
   // ★ 고속 부트: <head> 파싱 단계에서 유효 세션을 즉시 활성화해 Measurements의 로컬 캐시 복원 + 즉시 fetch 허용
   (function fastBootFromStorage() {
@@ -487,78 +493,61 @@
       };
     }
 
-    // Offline / Online status badge & auto-sync
-    const offlineBanner = document.createElement('div');
-    offlineBanner.id = 'pwaOfflineBanner';
-    offlineBanner.className = 'pwa-offline-banner hidden';
-    offlineBanner.setAttribute('role', 'status');
-    offlineBanner.setAttribute('aria-live', 'polite');
-    offlineBanner.innerHTML = '<span class="pwa-offline-dot" aria-hidden="true"></span><span>오프라인 · 저장된 데이터 표시 중</span>';
-    document.body.appendChild(offlineBanner);
+    // Unified Status Banners (Offline/Online + New Version Update)
+    const StatusBanners = {
+      initOffline() {
+        const banner = document.createElement('div');
+        banner.id = 'pwaOfflineBanner';
+        banner.className = 'pwa-offline-banner hidden';
+        banner.setAttribute('role', 'status');
+        banner.setAttribute('aria-live', 'polite');
+        banner.innerHTML =
+          '<span class="pwa-offline-dot" aria-hidden="true"></span><span>오프라인 · 저장된 데이터 표시 중</span>';
+        document.body.appendChild(banner);
 
-    let wasOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
-    function updateOfflineBanner() {
-      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-      offlineBanner.classList.toggle('hidden', !offline);
-      document.body.classList.toggle('pwa-offline', offline);
-      if (!offline && wasOffline) {
-        if (typeof window.toast === 'function') {
-          window.toast('인터넷 연결 복구 · 최신 일정을 동기화합니다.', 3200);
-        }
-        if (appBooted && window.MeasurementUI?.reload) {
-          window.MeasurementUI.reload();
-        }
-      }
-      wasOffline = offline;
-    }
-    window.addEventListener('offline', updateOfflineBanner);
-    window.addEventListener('online', updateOfflineBanner);
-    updateOfflineBanner();
-
-    // New version update banner
-    function showUpdateBanner(waitingWorker) {
-      if (document.getElementById('pwaUpdateBanner')) return;
-      const banner = document.createElement('div');
-      banner.id = 'pwaUpdateBanner';
-      banner.className = 'pwa-update-banner';
-      banner.setAttribute('role', 'status');
-      banner.innerHTML =
-        '<span>새 버전이 준비되었습니다</span>' +
-        '<button type="button" class="pwa-update-btn">새로고침</button>' +
-        '<button type="button" class="pwa-update-close" aria-label="닫기">×</button>';
-      banner.querySelector('.pwa-update-btn').onclick = () => {
-        if (waitingWorker) {
-          try {
-            waitingWorker.postMessage({ type: 'SKIP_WAITING' });
-          } catch (e) {}
-        }
-        location.reload();
-      };
-      banner.querySelector('.pwa-update-close').onclick = () => banner.remove();
-      document.body.appendChild(banner);
-    }
-
-    // Offline status pill (auto-shows when network drops, hides when back online)
-    function syncOfflineBanner() {
-      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-      let pill = document.getElementById('pwaOfflineBanner');
-      if (offline) {
-        if (!pill) {
-          pill = document.createElement('div');
-          pill.id = 'pwaOfflineBanner';
-          pill.className = 'pwa-offline-banner';
-          pill.setAttribute('role', 'status');
-          pill.setAttribute('aria-live', 'polite');
-          pill.textContent = '오프라인 · 저장된 일정만 표시 중';
-          document.body.appendChild(pill);
-        }
-      } else if (pill) {
-        pill.remove();
-      }
-    }
-    syncOfflineBanner();
-    window.addEventListener('offline', syncOfflineBanner);
-    window.addEventListener('online', syncOfflineBanner);
+        let wasOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+        const sync = () => {
+          const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+          banner.classList.toggle('hidden', !offline);
+          document.body.classList.toggle('pwa-offline', offline);
+          if (!offline && wasOffline) {
+            if (typeof window.toast === 'function') {
+              window.toast('인터넷 연결 복구 · 최신 일정을 동기화합니다.', 3200);
+            }
+            if (appBooted && window.MeasurementUI?.reload) {
+              window.MeasurementUI.reload();
+            }
+          }
+          wasOffline = offline;
+        };
+        window.addEventListener('offline', sync);
+        window.addEventListener('online', sync);
+        sync();
+      },
+      showUpdate(waitingWorker) {
+        if (document.getElementById('pwaUpdateBanner')) return;
+        const banner = document.createElement('div');
+        banner.id = 'pwaUpdateBanner';
+        banner.className = 'pwa-update-banner';
+        banner.setAttribute('role', 'status');
+        banner.innerHTML =
+          '<span>새 버전이 준비되었습니다</span>' +
+          '<button type="button" class="pwa-update-btn">새로고침</button>' +
+          '<button type="button" class="pwa-update-close" aria-label="닫기">×</button>';
+        banner.querySelector('.pwa-update-btn').onclick = () => {
+          if (waitingWorker) {
+            try {
+              waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+            } catch (e) {}
+          }
+          location.reload();
+        };
+        banner.querySelector('.pwa-update-close').onclick = () => banner.remove();
+        document.body.appendChild(banner);
+      },
+    };
+    StatusBanners.initOffline();
+    const showUpdateBanner = (w) => StatusBanners.showUpdate(w);
 
     // Register Service Worker for PWA installability + update detection
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
