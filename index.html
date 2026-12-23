@@ -159,7 +159,7 @@ body.pwa-locked > .mobilebar {
 <div class="workspace"><div class="search-actions"><button class="primary" data-analyze>클립보드에서 탐색</button><button class="textbtn" id="openPaste">직접 붙여넣기</button><button class="roster-entry" data-view="roster">명단 관리</button></div>
 <section class="panel"><div class="printtitle" id="printTitle"></div><div class="panelhead resulttop"><div><h2>탐색 결과</h2><p class="sub" id="resultMeta">명단과 일정을 준비해주세요.</p></div><div class="resultactions"><button id="export" disabled>CSV 저장</button><button id="print" disabled>인쇄</button></div></div><div class="tabs" role="tablist" aria-label="결과 분류"><button role="tab" class="active" data-tab="unassigned" aria-selected="true">미배치 <span id="nFree">0</span></button><button role="tab" data-tab="assigned" aria-selected="false">배치 <span id="nAssigned">0</span></button><button role="tab" data-tab="review" aria-selected="false">확인 필요 <span id="nReview">0</span></button><button role="tab" data-tab="excluded" aria-selected="false">시공 외 <span id="nExcluded">0</span></button></div><div class="filters"><input id="search" type="search" placeholder="이름, 연락처, 차량번호 검색" aria-label="결과 검색"><select id="typeFilter" aria-label="분류 필터"><option value="">전체 분류</option><option value="자체">자체 시공팀</option><option value="외주">외주 시공팀</option></select></div><div class="list" id="results" role="tabpanel"></div></section></div></section>
 <section id="rosterView" class="hidden"><div class="roster-back"><button data-view="explore"><svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg> 시공자 탐색</button></div><div class="toolbar roster-toolbar"><input class="rostersearch" id="rosterSearch" type="search" placeholder="이름·연락처·차량번호 검색" aria-label="명단 검색"><div class="inline"><a class="sheet-edit" href="#" data-sheet-link="workers" target="_blank" rel="noopener noreferrer" aria-label="명단 수정하기 — 구글 스프레드시트 새 탭 열기">명단 수정하기</a><button data-refresh><svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg> 명단 업데이트</button><button id="removeCache" type="button">기기 명단 삭제</button></div></div><div class="notice info">‘명단 수정하기’를 누르면 구글 스프레드시트가 새 탭으로 열립니다. 저장 후 이 화면으로 돌아와 ‘명단 업데이트’를 눌러주세요.</div><div class="rostergrid" id="rosterList"></div></section>
-<section id="pricesView" class="hidden" data-ui-version="4.4.4">
+<section id="pricesView" class="hidden" data-ui-version="4.4.5">
  <div class="price-controls">
   <div class="toolbar"><div class="inline"><button class="primary" id="loadPrices">단가표 새로고침</button><a class="sheet-edit" href="#" data-sheet-link="prices" target="_blank" rel="noopener noreferrer">원본 단가표</a></div><span class="sub" id="priceUpdated">저장된 단가표를 확인하는 중…</span></div>
   <div class="price-search"><input type="search" id="priceSearch" placeholder="제품명·브랜드·규격 검색" aria-label="제품 검색"><select id="priceBrand" aria-label="브랜드"><option value="">전체 브랜드</option></select></div>
@@ -986,7 +986,7 @@ window.PriceUI = (function () {
 
 </script>
 
-<footer class="footer"><span><span id="footerContext">영진플로링 멀티툴 · 시공자 탐색</span> <span style="opacity:.6">/ v4.4.4</span></span><span id="footerHint">미배치는 작업 가능 확정이 아닙니다. 휴무·특이사항을 확인해주세요.</span></footer></main></div>
+<footer class="footer"><span><span id="footerContext">영진플로링 멀티툴 · 시공자 탐색</span> <span style="opacity:.6">/ v4.4.5</span></span><span id="footerHint">미배치는 작업 가능 확정이 아닙니다. 휴무·특이사항을 확인해주세요.</span></footer></main></div>
 <nav class="one-bottom-nav" aria-label="모바일 주 메뉴"><button type="button" data-view="explore"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>탐색</button><button type="button" data-view="today"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>오늘</button><button type="button" data-view="schedule"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="4"/><path d="M8 2.8v3M16 2.8v3M3.5 9.5h17"/><circle cx="12" cy="14.8" r="1.2" fill="currentColor" stroke="none"/></svg></span>일정</button><button type="button" data-view="checklist"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg></span>등록</button><button type="button" data-view="prices" aria-label="제품·단가 조회"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 3.5H6.5a3 3 0 0 0-3 3v6.1a2.5 2.5 0 0 0 .7 1.8l6.9 6.9a2.5 2.5 0 0 0 3.5 0l5.7-5.7a2.5 2.5 0 0 0 0-3.5l-6.9-6.9a2.5 2.5 0 0 0-1.8-.7Z"/><circle cx="8.2" cy="8.2" r="1.3" fill="currentColor" stroke="none"/></svg></span>제품·단가</button></nav><div class="mobilebar"><button data-refresh><svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg> 명단 갱신</button><button class="primary" data-analyze>클립보드에서 탐색</button></div><div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle"><header class="help-header"><h2 id="helpTitle">영진플로링 멀티툴 사용방법</h2><p>처음 시작하는 방법부터 현장 수정·로스율 확인까지</p></header><div class="help-body"><details class="help-topic" open><summary>처음 사용하는 분: 먼저 확인하세요</summary><div class="help-content"><p>회사에서 안내받은 웹앱 주소를 열고 Google 계정으로 로그인하면 30일간 자동 유지됩니다. 모바일은 하단 플로팅 메뉴로 화면을 이동하며, 화면 상단에서 아래로 당겨 새로고침하거나 달력을 좌우로 스와이프해 주·월을 넘길 수 있습니다. 일정의 원본 대장은 일정 화면 상단의 <strong>원본 대장</strong> 버튼으로 열 수 있습니다. 접근·편집 권한 오류가 나오면 담당자에게 사용하는 Google 계정을 알려주세요.</p><ol><li><strong>시공자 탐색</strong>을 사용하려면 먼저 <strong>명단 업데이트</strong>를 누릅니다.</li><li>앱 접속 시 일정을 한 번 자동으로 불러옵니다. <strong>오늘 실측 / 실측·시공 일정</strong>에서 바로 확인하고, 최신 내용이 필요하면 <strong>일정 불러오기</strong>를 누릅니다. 두 화면은 불러온 일정을 함께 사용합니다.</li><li><strong>체크리스트 생성</strong>에서는 메모로 자동 입력하거나 현장 정보를 직접 입력합니다.</li></ol><p class="help-note">시공자 탐색은 ERP에서 복사한 일정 기준입니다. 실측·시공 일정 화면은 현장관리대장 기준이므로, ERP를 붙여넣는 것만으로 대장에 현장이 추가되지는 않습니다.</p></div></details>
 <details class="help-topic"><summary>1. 시공자 탐색과 결과 확인</summary><div class="help-content"><ol><li>이카운트 ERP에서 확인할 날짜의 일정을 조회합니다.</li><li><strong>표 머리글과 해당 날짜의 전체 접수</strong>를 복사합니다. 모바일에서 메뉴까지 함께 복사되어도 분석할 수 있습니다.</li><li>탐색기로 돌아와 <strong>클립보드에서 탐색</strong>을 누릅니다. 읽기 권한을 요청하면 허용합니다.</li><li>클립보드를 읽지 못하면 <strong>직접 붙여넣기</strong> 창에 내용을 붙여넣고 <strong>붙여넣은 내용 탐색</strong>을 누릅니다.</li><li><strong>미배치 → 배치 → 확인 필요 → 시공 외</strong> 탭을 차례로 확인합니다. 이름·연락처·차량번호와 자체·외주 분류로 좁혀 볼 수 있습니다.</li></ol><ul><li><strong>미배치:</strong> 복사한 일정에서 시공 배치가 확인되지 않은 팀입니다. 실제 작업 가능 여부는 휴무·특이사항을 별도로 확인합니다.</li><li><strong>배치:</strong> 시공 일정에서 확인된 팀입니다. 등록된 팀원 한 명이 나오면 같은 팀 전체를 배치로 봅니다.</li><li><strong>확인 필요:</strong> 미등록 이름·오타 의심·여러 현장 접수 등을 원본과 비교합니다. 여러 현장이라고 모두 중복 접수인 것은 아닙니다.</li><li><strong>시공 외:</strong> 자재만·본사화물·직배등록·보관용 등입니다. 주소에 <strong>시공못함</strong>이 적힌 접수만 있는 팀도 배치·미배치에서 제외됩니다.</li></ul><p>결과는 복사한 범위만 반영합니다. 여러 날짜를 함께 복사했다면 날짜 안내를 확인하세요. 필요하면 <strong>CSV 저장</strong> 또는 <strong>인쇄</strong>를 사용합니다.</p></div></details>
@@ -1320,30 +1320,62 @@ const YJUtils = (window.YJUtils = {
     }
     return copied;
   },
-  readDraft(key, maxAgeMs = 3 * 24 * 60 * 60 * 1000) {
-    try {
-      const raw = localStorage.getItem(key);
-      if (!raw) return null;
-      const saved = JSON.parse(raw);
-      if (!saved || (saved.savedAt && Date.now() - saved.savedAt > maxAgeMs)) {
-        localStorage.removeItem(key);
-        return null;
+  storage: {
+    get(key, fallback = null) {
+      try {
+        const v = localStorage.getItem(key);
+        return v === null ? fallback : v;
+      } catch (e) {
+        return fallback;
       }
-      return saved;
-    } catch (e) {
+    },
+    set(key, value) {
+      try {
+        localStorage.setItem(key, String(value));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
+    remove(key) {
+      try {
+        localStorage.removeItem(key);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
+    getJson(key, fallback = null) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    },
+    setJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    },
+  },
+  readDraft(key, maxAgeMs = 3 * 24 * 60 * 60 * 1000) {
+    const saved = YJUtils.storage.getJson(key, null);
+    if (!saved || (saved.savedAt && Date.now() - saved.savedAt > maxAgeMs)) {
+      if (saved) YJUtils.storage.remove(key);
       return null;
     }
+    return saved;
   },
   saveDraft(key, payload) {
-    try {
-      if (payload) localStorage.setItem(key, JSON.stringify({ ...payload, savedAt: Date.now() }));
-      else localStorage.removeItem(key);
-    } catch (e) {}
+    if (payload) YJUtils.storage.setJson(key, { ...payload, savedAt: Date.now() });
+    else YJUtils.storage.remove(key);
   },
   clearDraft(key) {
-    try {
-      localStorage.removeItem(key);
-    } catch (e) {}
+    YJUtils.storage.remove(key);
   },
   FormDraft: class FormDraft {
     constructor(storageKey, spec = {}) {
@@ -1492,7 +1524,7 @@ function updateHeader() {
   renderRoster();
 }
 try {
-  const cache = JSON.parse(localStorage.getItem(CACHE) || 'null');
+  const cache = YJUtils.storage.getJson(CACHE, null);
   if (cache) {
     workers = E.validateWorkers(cache.workers);
     fetchedAt = cache.fetchedAt;
@@ -1830,19 +1862,62 @@ function closeMobileMenu() {
 let viewHistory = [];
 let dialogPushedHistory = false;
 const viewScrollMemory = new Map();
+const VIEW_META = {
+  sites: {
+    id: 'siteSearchView',
+    navGroup: 'schedule',
+    title: '현장 검색·미정 일정',
+    desc: '업체·주소·연락처·자재를 검색하고 날짜가 미정인 현장을 확인하세요.',
+    hint: '불러온 대장 전체를 검색합니다. 보수 이력은 연결된 현장 또는 동일 주소 기준입니다.',
+  },
+  prices: {
+    id: 'pricesView',
+    persist: true,
+    title: '제품·단가 조회',
+    desc: '제품별 단가와 비용을 확인하고 현장 예상 이익을 계산하세요.',
+    hint: '단가 확인 불가 제품은 비용만 확인할 수 있습니다. 계산 결과는 부가세 정산 전 차액입니다.',
+  },
+  explore: {
+    id: 'exploreView',
+    persist: true,
+    title: '시공자 탐색',
+    desc: 'ERP 일정을 복사한 뒤 탐색 버튼을 누르세요.',
+    hint: '미배치는 작업 가능 확정이 아닙니다. 휴무·특이사항을 확인해주세요.',
+  },
+  roster: {
+    id: 'rosterView',
+    navGroup: 'explore',
+    title: '시공자 명단',
+    desc: '기기에 저장된 명단입니다. 변경 사항은 수동으로 업데이트하세요.',
+    hint: '명단을 수정한 뒤 명단 업데이트를 눌러 최신 정보를 반영해주세요.',
+  },
+  schedule: {
+    id: 'scheduleView',
+    persist: true,
+    title: '실측·시공·보수 일정',
+    desc: '주간으로 현장을 확인하고, 월간으로 날짜별 건수를 살펴보세요.',
+    hint: '다른 직원의 변경 사항은 일정 불러오기로 갱신해주세요.',
+  },
+  today: {
+    id: 'todayMeasureView',
+    persist: true,
+    title: '오늘 실측·보수 일정',
+    desc: '오늘 실측과 보수를 확인하고 보수 완료를 바로 처리하세요.',
+    hint: '실측 체크리스트와 보수 특이사항을 확인하세요.',
+  },
+  checklist: {
+    id: 'checklistView',
+    persist: true,
+    title: '실측·보수 등록',
+    desc: '메모에서 유형을 제안받고 내용을 확인한 뒤 등록하세요.',
+    hint: '실측·보수 유형과 날짜·현장 내용을 확인한 뒤 저장해주세요.',
+  },
+};
 function showView(next, opts) {
   closeMobileMenu();
   document.body?.classList?.remove('nav-scroll-hidden');
-  const views = {
-    sites: 'siteSearchView',
-    explore: 'exploreView',
-    roster: 'rosterView',
-    schedule: 'scheduleView',
-    checklist: 'checklistView',
-    today: 'todayMeasureView',
-    prices: 'pricesView',
-  };
-  if (!views[next] || !$(views[next])) return;
+  const meta = VIEW_META[next];
+  if (!meta || !$(meta.id)) return;
   const prevView = view;
   if (!opts?.initial && prevView === next) {
     window.scrollTo?.({ top: 0, behavior: 'smooth' });
@@ -1852,11 +1927,7 @@ function showView(next, opts) {
     viewScrollMemory.set(prevView, window.scrollY || 0);
   }
   view = next;
-  if (!opts?.initial && ['explore', 'today', 'schedule', 'checklist', 'prices'].includes(next)) {
-    try {
-      localStorage.setItem('youngjin-last-view-v1', next);
-    } catch (e) {}
-  }
+  if (!opts?.initial && meta.persist) YJUtils.storage.set('youngjin-last-view-v1', next);
   if (!opts?.fromPopState && !opts?.initial && prevView !== next) {
     viewHistory.push(prevView);
     if (viewHistory.length > 20) viewHistory.shift();
@@ -1864,8 +1935,8 @@ function showView(next, opts) {
       history.pushState({ yjView: next }, '');
     } catch (e) {}
   }
-  Object.entries(views).forEach(([key, id]) => {
-    const el = $(id);
+  Object.entries(VIEW_META).forEach(([key, item]) => {
+    const el = $(item.id);
     if (!el) return;
     const active = key === next;
     el.classList.toggle('hidden', !active);
@@ -1875,54 +1946,24 @@ function showView(next, opts) {
       el.classList.add('one-view-enter');
     }
   });
+  const activeNav = meta.navGroup || next;
   document
     .querySelectorAll('[data-view]')
-    .forEach((b) =>
-      b.classList.toggle(
-        'active',
-        b.dataset.view === next || (next === 'roster' && b.dataset.view === 'explore') ||
-          (next === 'sites' && b.dataset.view === 'schedule'),
-      ),
-    );
-  const labels = {
-    sites: [
-      '현장 검색·미정 일정',
-      '업체·주소·연락처·자재를 검색하고 날짜가 미정인 현장을 확인하세요.',
-    ],
-    prices: ['제품·단가 조회', '제품별 단가와 비용을 확인하고 현장 예상 이익을 계산하세요.'],
-    explore: ['시공자 탐색', 'ERP 일정을 복사한 뒤 탐색 버튼을 누르세요.'],
-    roster: ['시공자 명단', '기기에 저장된 명단입니다. 변경 사항은 수동으로 업데이트하세요.'],
-    schedule: [
-      '실측·시공·보수 일정',
-      '주간으로 현장을 확인하고, 월간으로 날짜별 건수를 살펴보세요.',
-    ],
-    today: ['오늘 실측·보수 일정', '오늘 실측과 보수를 확인하고 보수 완료를 바로 처리하세요.'],
-    checklist: ['실측·보수 등록', '메모에서 유형을 제안받고 내용을 확인한 뒤 등록하세요.'],
-  };
-  const hints = {
-    sites: '불러온 대장 전체를 검색합니다. 보수 이력은 연결된 현장 또는 동일 주소 기준입니다.',
-    prices:
-      '단가 확인 불가 제품은 비용만 확인할 수 있습니다. 계산 결과는 부가세 정산 전 차액입니다.',
-    explore: '미배치는 작업 가능 확정이 아닙니다. 휴무·특이사항을 확인해주세요.',
-    roster: '명단을 수정한 뒤 명단 업데이트를 눌러 최신 정보를 반영해주세요.',
-    schedule: '다른 직원의 변경 사항은 일정 불러오기로 갱신해주세요.',
-    today: '실측 체크리스트와 보수 특이사항을 확인하세요.',
-    checklist: '실측·보수 유형과 날짜·현장 내용을 확인한 뒤 저장해주세요.',
-  };
-  $('pageContext').textContent = '영진플로링 멀티툴 / ' + labels[next][0];
-  $('footerContext').textContent = '영진플로링 멀티툴 · ' + labels[next][0];
-  $('footerHint').textContent = hints[next];
-  document.title = '영진플로링 멀티툴 · ' + labels[next][0];
-  $('pageTitle').textContent = labels[next][0];
-  $('pageDesc').textContent = labels[next][1];
+    .forEach((b) => b.classList.toggle('active', b.dataset.view === next || b.dataset.view === activeNav));
+  $('pageContext').textContent = '영진플로링 멀티툴 / ' + meta.title;
+  $('footerContext').textContent = '영진플로링 멀티툴 · ' + meta.title;
+  $('footerHint').textContent = meta.hint;
+  document.title = '영진플로링 멀티툴 · ' + meta.title;
+  $('pageTitle').textContent = meta.title;
+  $('pageDesc').textContent = meta.desc;
   document
     .querySelectorAll('.mobilebar')
     .forEach((el) => el.classList.toggle('hidden', next !== 'explore'));
   window.MeasurementUI?.onView(next);
   window.RepairUI?.onView(next);
   if (next === 'prices') window.PriceUI?.onView?.();
-  if (next === 'explore' || next === 'roster') {
-    if (typeof refreshWorkersSilent === 'function') refreshWorkersSilent();
+  if ((next === 'explore' || next === 'roster') && typeof refreshWorkersSilent === 'function') {
+    refreshWorkersSilent();
   }
   const restoreY = opts?.initial ? 0 : viewScrollMemory.get(next) || 0;
   window.scrollTo?.({ top: restoreY, behavior: 'auto' });
@@ -2170,8 +2211,8 @@ function bootInitialView() {
     if (mapped && ['sites', 'explore', 'roster', 'schedule', 'checklist', 'today', 'prices'].includes(mapped)) {
       initial = mapped;
     } else {
-      const savedView = localStorage.getItem('youngjin-last-view-v1');
-      if (savedView && ['explore', 'today', 'schedule', 'checklist', 'prices'].includes(savedView)) {
+      const savedView = YJUtils.storage.get('youngjin-last-view-v1', '');
+      if (savedView && VIEW_META[savedView]?.persist) {
         initial = savedView;
       }
     }
@@ -3436,6 +3477,65 @@ window.MeasurementUI = (() => {
     void el.offsetWidth;
     el.classList.add(dir > 0 ? 'one-slide-next' : 'one-slide-prev');
   }
+  function countEventTypes(events) {
+    let m = 0, w = 0, r = 0, v = 0;
+    for (const e of events) {
+      if (e.type === 'measure') m++;
+      else if (e.type === 'work') w++;
+      else if (e.type === 'repair') r++;
+      else if (e.type === 'visit') v++;
+    }
+    return { m, w, r, v };
+  }
+  function renderMonthView(eventsForDate, today) {
+    const year = month.getUTCFullYear(),
+      mi = month.getUTCMonth(),
+      count = new Date(Date.UTC(year, mi + 1, 0)).getUTCDate(),
+      offset = month.getUTCDay(),
+      cells = [],
+      totals = { m: 0, w: 0, r: 0, v: 0 };
+    for (let i = 0; i < offset; i++) cells.push('<div class="month-blank" aria-hidden="true"></div>');
+    for (let d = 1; d <= count; d++) {
+      const key = dayText(new Date(Date.UTC(year, mi, d, 12))),
+        c = countEventTypes(eventsForDate(key));
+      totals.m += c.m; totals.w += c.w; totals.r += c.r; totals.v += c.v;
+      cells.push(
+        `<button type="button" class="month-cell ${key === today ? 'today' : ''} ${key === selectedDay ? 'selected' : ''}" data-calendar-day="${key}" aria-pressed="${key === selectedDay}" aria-label="${dateLabel(key)} 실측 ${c.m}건 보수 ${c.r}건${c.v ? ' 방문 ' + c.v + '건' : ''} 시공 ${c.w}건"><span class="month-day">${d}${key === today ? '<span class="month-today">오늘</span>' : ''}</span><span class="month-count measure-count${c.m ? '' : ' zero-count'}"><span>실측</span><strong>${c.m}</strong></span><span class="month-count repair-count${c.r ? '' : ' zero-count'}"><span>보수</span><strong>${c.r}</strong></span><span class="month-count visit-count${c.v ? '' : ' zero-count'}"><span>방문</span><strong>${c.v}</strong></span><span class="month-count work-count${c.w ? '' : ' zero-count'}"><span>시공</span><strong>${c.w}</strong></span></button>`,
+      );
+    }
+    while (cells.length % 7) cells.push('<div class="month-blank" aria-hidden="true"></div>');
+    by('monthGrid').innerHTML = cells.join('');
+    by('selectedDayTitle').textContent = dateLabel(selectedDay) + ' 일정';
+    const selected = eventsForDate(selectedDay);
+    by('selectedDayEvents').innerHTML = selected.length
+      ? selected.map((e) => eventCard(e)).join('')
+      : '<p class="schedule-none">해당 날짜에 표시할 일정이 없습니다.</p>';
+    return totals;
+  }
+  function renderWeekView(eventsForDate, today) {
+    const days = [],
+      totals = { m: 0, w: 0, r: 0, v: 0 };
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(week);
+      d.setUTCDate(d.getUTCDate() + i);
+      const key = dayText(d),
+        events = eventsForDate(key),
+        c = countEventTypes(events);
+      totals.m += c.m; totals.w += c.w; totals.r += c.r; totals.v += c.v;
+      days.push(
+        `<section class="schedule-day ${key === today ? 'today' : ''}" data-drop-date="${key}"><h3><span>${d.getUTCMonth() + 1}/${d.getUTCDate()} ${['일', '월', '화', '수', '목', '금', '토'][d.getUTCDay()]}</span><span>${events.length}건</span></h3><div class="schedule-day-body"><div class="week-full-events">${events.map((e) => weeklyCard(e)).join('') || '<div class="schedule-none">일정 없음</div>'}</div><div class="week-mobile-events">${events.map((e) => { const lbl = e.type === 'visit' ? (e.site.category || '방문') : eventName(e.type); const loc = e.site.address || e.site.client || '내용 미입력'; return `<div class="week-compact-item">${dragHandle(e)}<button type="button" class="week-compact-event ${e.type}" data-week-event="${e.site.row}" data-event-kind="${e.type}" aria-label="${escape(loc)} ${escape(lbl)} 상세" title="${escape(loc)}"><strong>[${escape(lbl)}] ${escape(loc)}</strong></button></div>`; }).join('') || '<span class="week-mobile-empty">—</span>'}</div></div></section>`,
+      );
+    }
+    by('scheduleWeek').innerHTML = days.join('');
+    if (typeof window !== 'undefined' && window.innerWidth <= 900) {
+      const todayCol = by('scheduleWeek').querySelector('.schedule-day.today');
+      by('scheduleWeek').scrollLeft =
+        todayCol && typeof todayCol.offsetLeft === 'number'
+          ? Math.max(0, todayCol.offsetLeft - 12)
+          : 0;
+    }
+    return totals;
+  }
   function renderSchedule() {
     if (by('siteSearchView') && !by('siteSearchView').classList.contains('hidden')) {
       renderSiteSearch();
@@ -3483,76 +3583,14 @@ window.MeasurementUI = (() => {
       type = by('scheduleType').value,
       today = dayText(seoulToday()),
       eventsForDate = getScheduleIndex(query, type),
-      undated = sites.filter((s) => !s.measureDate && !s.workDate && !s.repairDate && !s.visitDate && missingSchedule(s, 'undated')).length;
-    let measureCount = 0,
-      workCount = 0,
-      repairCount = 0,
-      visitCount = 0;
-    if (monthly) {
-      const year = month.getUTCFullYear(),
-        mi = month.getUTCMonth(),
-        count = new Date(Date.UTC(year, mi + 1, 0)).getUTCDate(),
-        offset = month.getUTCDay(),
-        cells = [];
-      for (let i = 0; i < offset; i++)
-        cells.push('<div class="month-blank" aria-hidden="true"></div>');
-      for (let d = 1; d <= count; d++) {
-        const date = new Date(Date.UTC(year, mi, d, 12)),
-          key = dayText(date),
-          events = eventsForDate(key),
-          m = events.filter((e) => e.type === 'measure').length,
-          w = events.filter((e) => e.type === 'work').length,
-          r = events.filter((e) => e.type === 'repair').length,
-          v = events.filter((e) => e.type === 'visit').length;
-        measureCount += m;
-        workCount += w;
-        repairCount += r;
-        visitCount += v;
-        cells.push(
-          `<button type="button" class="month-cell ${key === today ? 'today' : ''} ${key === selectedDay ? 'selected' : ''}" data-calendar-day="${key}" aria-pressed="${key === selectedDay}" aria-label="${dateLabel(key)} 실측 ${m}건 보수 ${r}건${v ? ' 방문 ' + v + '건' : ''} 시공 ${w}건"><span class="month-day">${d}${key === today ? '<span class="month-today">오늘</span>' : ''}</span><span class="month-count measure-count${m ? '' : ' zero-count'}"><span>실측</span><strong>${m}</strong></span><span class="month-count repair-count${r ? '' : ' zero-count'}"><span>보수</span><strong>${r}</strong></span><span class="month-count visit-count${v ? '' : ' zero-count'}"><span>방문</span><strong>${v}</strong></span><span class="month-count work-count${w ? '' : ' zero-count'}"><span>시공</span><strong>${w}</strong></span></button>`,
-        );
-      }
-      while (cells.length % 7) cells.push('<div class="month-blank" aria-hidden="true"></div>');
-      by('monthGrid').innerHTML = cells.join('');
-      by('selectedDayTitle').textContent = dateLabel(selectedDay) + ' 일정';
-      const selected = eventsForDate(selectedDay);
-      by('selectedDayEvents').innerHTML = selected.length
-        ? selected.map((e) => eventCard(e)).join('')
-        : '<p class="schedule-none">해당 날짜에 표시할 일정이 없습니다.</p>';
-    } else {
-      const days = [];
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(week);
-        d.setUTCDate(d.getUTCDate() + i);
-        const key = dayText(d),
-          events = eventsForDate(key),
-          m = events.filter((e) => e.type === 'measure').length,
-          w = events.filter((e) => e.type === 'work').length,
-          r = events.filter((e) => e.type === 'repair').length,
-          v = events.filter((e) => e.type === 'visit').length;
-        measureCount += m;
-        workCount += w;
-        repairCount += r;
-        visitCount += v;
-        days.push(
-          `<section class="schedule-day ${key === today ? 'today' : ''}" data-drop-date="${key}"><h3><span>${d.getUTCMonth() + 1}/${d.getUTCDate()} ${['일', '월', '화', '수', '목', '금', '토'][d.getUTCDay()]}</span><span>${events.length}건</span></h3><div class="schedule-day-body"><div class="week-full-events">${events.map((e) => weeklyCard(e)).join('') || '<div class="schedule-none">일정 없음</div>'}</div><div class="week-mobile-events">${events.map((e) => { const lbl = e.type === 'visit' ? (e.site.category || '방문') : eventName(e.type); const loc = e.site.address || e.site.client || '내용 미입력'; return `<div class="week-compact-item">${dragHandle(e)}<button type="button" class="week-compact-event ${e.type}" data-week-event="${e.site.row}" data-event-kind="${e.type}" aria-label="${escape(loc)} ${escape(lbl)} 상세" title="${escape(loc)}"><strong>[${escape(lbl)}] ${escape(loc)}</strong></button></div>`; }).join('') || '<span class="week-mobile-empty">—</span>'}</div></div></section>`,
-        );
-      }
-      by('scheduleWeek').innerHTML = days.join('');
-      if (typeof window !== 'undefined' && window.innerWidth <= 900) {
-        const todayCol = by('scheduleWeek').querySelector('.schedule-day.today');
-        by('scheduleWeek').scrollLeft =
-          todayCol && typeof todayCol.offsetLeft === 'number'
-            ? Math.max(0, todayCol.offsetLeft - 12)
-            : 0;
-      }
-    }
+      undated = sites.filter((s) => !s.measureDate && !s.workDate && !s.repairDate && !s.visitDate && missingSchedule(s, 'undated')).length,
+      totals = monthly ? renderMonthView(eventsForDate, today) : renderWeekView(eventsForDate, today);
     by('scheduleStatus').textContent =
       (showingSavedSchedule
         ? '저장된 이전 일정 · ' +
           (scheduleLoading ? '최신 일정 확인 중 · ' : '새로 불러오기 필요 · ')
         : '') +
-      `${monthly ? '이번 달' : '이번 주'} · 실측 ${measureCount}건 · 보수 ${repairCount}건${visitCount ? ' · 방문 ' + visitCount + '건' : ''} · 시공 ${workCount}건${query || type ? ' · 검색·필터 적용 중' : ''}${undated ? ' · 날짜 미입력 ' + undated + '건' : ''}${invalidDates ? ' · 날짜 형식 확인 필요 ' + invalidDates + '건' : ''}`;
+      `${monthly ? '이번 달' : '이번 주'} · 실측 ${totals.m}건 · 보수 ${totals.r}건${totals.v ? ' · 방문 ' + totals.v + '건' : ''} · 시공 ${totals.w}건${query || type ? ' · 검색·필터 적용 중' : ''}${undated ? ' · 날짜 미입력 ' + undated + '건' : ''}${invalidDates ? ' · 날짜 형식 확인 필요 ' + invalidDates + '건' : ''}`;
   }
   let todayOffset = 0;
   function renderToday() {

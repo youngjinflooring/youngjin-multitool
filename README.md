@@ -1,6 +1,6 @@
 # 영진플로링 멀티툴 (Youngjin Flooring Multitool)
 
-> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.4.4`**
+> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.4.5`**
 >
 > 🔗 **앱 바로가기**: https://youngjinflooring.github.io/youngjin-multitool/
 
@@ -47,6 +47,7 @@
 
 ## 최근 업데이트 히스토리
 
+- **`v4.4.5`** — 코드 구조 고도화 리팩토링: `prices/02-calculator` 2모듈 분할(`02a-price-modal-and-list`+`02b-profit-calc-and-api`), `showView()` `VIEW_META` 선언적 테이블화, `renderSchedule()` `renderWeekView`/`renderMonthView` 분리, `YJUtils.storage` 공용 래퍼 통합, 서버 `updateDates()`/`parseMemo()` 단계별 파이프라인 분해
 - **`v4.4.4`** — 전방위 리팩토링·모듈화: `.today-card-buttons > :is(button, a)` 공통 CSS 규칙 단일화, 대형 JS 3종 6개 모듈 분할(`repairs/01~02`, `measurements/05a~05b`, `07a~07b`), `pwa-bridge.js` `AuthStorage`·`StatusBanners` 캡슐화(중복 오프라인 배너 버그 제거), 서버 `buildSiteSummaryText_` 순수 함수 분리 및 단위 회귀 테스트 고정
 - **`v4.4.3`** — PWA 포그라운드 전환·포커스 시 60초 간격 자동 업데이트 감지(`pwa-bridge.js`), `요약 복사` 5분 메모리 캐시(재클릭 0초 즉시 복사)·`복사됨 ✓` 1.5초 시각 피드백·수동 복사 창 현장 요약 문구 분리 및 모바일 `공유하기`(Web Share API) 버튼 추가
 - **`v4.4.2`** — 현장 카드 `요약 복사` 버튼(`.copy-summary-button`) One UI 9.0 풀-라운드 필 스타일(라이트/다크·호버·로딩 상태) 적용 및 4버튼 카드(모바일·주간 달력) 2×2 대칭 그리드 배치로 UI 깨짐 수정
