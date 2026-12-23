@@ -346,7 +346,11 @@
     }
   }
 
-  function initGoogleButton() {
+  let googleBtnAttempts = 0;
+  const MAX_GOOGLE_BTN_ATTEMPTS = 30;
+
+  function initGoogleButton(resetAttempts) {
+    if (resetAttempts) googleBtnAttempts = 0;
     const btnWrap = document.getElementById('pwaGoogleBtn');
     if (!btnWrap) return;
     if (!API_URL || !CLIENT_ID) {
@@ -357,9 +361,32 @@
       return;
     }
     if (!window.google?.accounts?.id) {
-      setTimeout(initGoogleButton, 150);
+      googleBtnAttempts++;
+      if (googleBtnAttempts <= MAX_GOOGLE_BTN_ATTEMPTS) {
+        setTimeout(initGoogleButton, 150);
+        return;
+      }
+      setAuthStatus('Google 로그인 모듈을 불러오지 못했습니다. 네트워크를 확인한 뒤 다시 시도해주세요.', true);
+      btnWrap.innerHTML = '';
+      const retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'pwa-update-btn';
+      retryBtn.textContent = '로그인 버튼 다시 불러오기';
+      retryBtn.onclick = () => {
+        setAuthStatus('Google 로그인 모듈을 다시 확인하는 중…', false);
+        if (!document.querySelector('script[src*="accounts.google.com/gsi/client"]')) {
+          const s = document.createElement('script');
+          s.src = 'https://accounts.google.com/gsi/client';
+          s.async = true;
+          s.defer = true;
+          document.head.appendChild(s);
+        }
+        initGoogleButton(true);
+      };
+      btnWrap.appendChild(retryBtn);
       return;
     }
+    googleBtnAttempts = 0;
     window.google.accounts.id.initialize({
       client_id: CLIENT_ID,
       callback: (resp) => {
@@ -510,6 +537,28 @@
       banner.querySelector('.pwa-update-close').onclick = () => banner.remove();
       document.body.appendChild(banner);
     }
+
+    // Offline status pill (auto-shows when network drops, hides when back online)
+    function syncOfflineBanner() {
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      let pill = document.getElementById('pwaOfflineBanner');
+      if (offline) {
+        if (!pill) {
+          pill = document.createElement('div');
+          pill.id = 'pwaOfflineBanner';
+          pill.className = 'pwa-offline-banner';
+          pill.setAttribute('role', 'status');
+          pill.setAttribute('aria-live', 'polite');
+          pill.textContent = '오프라인 · 저장된 일정만 표시 중';
+          document.body.appendChild(pill);
+        }
+      } else if (pill) {
+        pill.remove();
+      }
+    }
+    syncOfflineBanner();
+    window.addEventListener('offline', syncOfflineBanner);
+    window.addEventListener('online', syncOfflineBanner);
 
     // Register Service Worker for PWA installability + update detection
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

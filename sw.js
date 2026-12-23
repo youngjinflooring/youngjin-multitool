@@ -1,5 +1,5 @@
 /* 영진플로링 멀티툴 PWA Service Worker — 정적 앱 셸만 캐시하며 API/인증 응답은 절대 캐시하지 않음 */
-const CACHE_NAME = 'youngjin-multitool-v4.2.5';
+const CACHE_NAME = 'youngjin-multitool-v4.2.6';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -77,13 +77,15 @@ self.addEventListener('fetch', (event) => {
     caches.match(req, { cacheName: CACHE_NAME }).then(
       (hit) =>
         hit ||
-        fetch(req).then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-          }
-          return res;
-        }),
+        fetch(req)
+          .then((res) => {
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+            }
+            return res;
+          })
+          .catch(() => Response.error()),
     ),
   );
 });
