@@ -1,6 +1,6 @@
 # 영진플로링 멀티툴 (Youngjin Flooring Multitool)
 
-> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.3.5`**
+> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.3.6`**
 >
 > 🔗 **앱 바로가기**: https://youngjinflooring.github.io/youngjin-multitool/
 
@@ -47,6 +47,7 @@
 
 ## 최근 업데이트 히스토리
 
+- **`v4.3.6`** — 크로스브라우저 PWA 호환성 보강: iOS Safari 네이버 지도 앱 미설치 시 자동 웹 지도 폴백(1.2초 `visibilitychange` 감지), `manifest.json` 아이콘 `any`/`maskable` 분리, `mobile-web-app-capable` 메타 태그 추가
 - **`v4.3.5`** — 갤럭시 폴드 펼침·태블릿 등 모바일 데스크톱 모드에서도 네이버 지도 버튼이 웹이 아닌 **네이버 지도 네이티브 앱**으로 바로 열리도록 Android `intent://`(미설치 시 웹 폴백) 및 iOS `nmap://` 딥링크 적용
 - **`v4.3.4`** — `v4.2.7` CSS 병합 스크립트 오류로 인해 `measurements/style-1.css`에서 `textarea` 높이가 `input`에 잘못 합쳐졌던 4개 규칙(`.measure-panel-body input`, `.schedule-edit-dialog input`, `.measure-weekbar select`, `.site-detail-open span`) 전면 복구
 - **`v4.3.3`** — 모바일 등록 유형 세그먼트 버튼(`.entry-type-buttons`)이 기존 2열 그리드(`1.45fr 1fr`) 때문에 2줄로 깨지던 UI 버그 수정: One UI 9.0 단일 행 3등분 풀-라운드 필(`repeat(3, minmax(0, 1fr))`) 및 균형 잡힌 라벨(`실측` · `보수` · `방문·샘플`)로 교정
