@@ -1,6 +1,6 @@
 # 영진플로링 멀티툴 (Youngjin Flooring Multitool)
 
-> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.3.7`**
+> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.3.8`**
 >
 > 🔗 **앱 바로가기**: https://youngjinflooring.github.io/youngjin-multitool/
 
@@ -47,6 +47,7 @@
 
 ## 최근 업데이트 히스토리
 
+- **`v4.3.8`** — 전체 버그 점검 완료 및 경미한 임시저장 잔존 버그 수정: 메모 자동 분석이 `보수`·`방문·샘플`로 분류될 때 `실측` 임시저장(`youngjin-checklist-draft-v1`)에 잔존 데이터가 남지 않도록 정리하고 `방문·샘플` 임시저장 자동 연동
 - **`v4.3.7`** — PWA 네이티브 앱 체감 부드러움 마감: 탭 하이라이트 제거(`-webkit-tap-highlight-color: transparent`) 및 컨트롤 텍스트 오선택 방지(`user-select: none`), 브라우저 기본 풀-투-리프레시 충돌 차단(`overscroll-behavior-y: contain`), 긴 목록 120Hz 스크롤 최적화(`content-visibility: auto`), 탭별 스크롤 위치 기억·동일 탭 재터치 시 맨 위로 부드러운 스크롤, `html` 캔버스 배경 동기화
 - **`v4.3.6`** — 크로스브라우저 PWA 호환성 보강: iOS Safari 네이버 지도 앱 미설치 시 자동 웹 지도 폴백(1.2초 `visibilitychange` 감지), `manifest.json` 아이콘 `any`/`maskable` 분리, `mobile-web-app-capable` 메타 태그 추가
 - **`v4.3.5`** — 갤럭시 폴드 펼침·태블릿 등 모바일 데스크톱 모드에서도 네이버 지도 버튼이 웹이 아닌 **네이버 지도 네이티브 앱**으로 바로 열리도록 Android `intent://`(미설치 시 웹 폴백) 및 iOS `nmap://` 딥링크 적용
