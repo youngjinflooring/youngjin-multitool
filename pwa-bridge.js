@@ -588,12 +588,15 @@
             });
           });
           let lastCheck = Date.now();
-          document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible' && Date.now() - lastCheck > 10 * 60 * 1000) {
-              lastCheck = Date.now();
-              reg.update().catch(() => {});
-            }
-          });
+          const checkSwUpdate = () => {
+            if (document.visibilityState === 'hidden') return;
+            if (Date.now() - lastCheck < 60 * 1000) return;
+            lastCheck = Date.now();
+            reg.update().catch(() => {});
+          };
+          reg.update().catch(() => {});
+          document.addEventListener('visibilitychange', checkSwUpdate);
+          window.addEventListener('focus', checkSwUpdate);
         })
         .catch(() => {});
     }
