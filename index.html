@@ -158,7 +158,7 @@ body.pwa-locked > .mobilebar {
 <div class="workspace"><div class="search-actions"><button class="primary" data-analyze>클립보드에서 탐색</button><button class="textbtn" id="openPaste">직접 붙여넣기</button><button class="roster-entry" data-view="roster">명단 관리</button></div>
 <section class="panel"><div class="printtitle" id="printTitle"></div><div class="panelhead resulttop"><div><h2>탐색 결과</h2><p class="sub" id="resultMeta">명단과 일정을 준비해주세요.</p></div><div class="resultactions"><button id="export" disabled>CSV 저장</button><button id="print" disabled>인쇄</button></div></div><div class="tabs" role="tablist" aria-label="결과 분류"><button role="tab" class="active" data-tab="unassigned" aria-selected="true">미배치 <span id="nFree">0</span></button><button role="tab" data-tab="assigned" aria-selected="false">배치 <span id="nAssigned">0</span></button><button role="tab" data-tab="review" aria-selected="false">확인 필요 <span id="nReview">0</span></button><button role="tab" data-tab="excluded" aria-selected="false">시공 외 <span id="nExcluded">0</span></button></div><div class="filters"><input id="search" type="search" placeholder="이름, 연락처, 차량번호 검색" aria-label="결과 검색"><select id="typeFilter" aria-label="분류 필터"><option value="">전체 분류</option><option value="자체">자체 시공팀</option><option value="외주">외주 시공팀</option></select></div><div class="list" id="results" role="tabpanel"></div></section></div></section>
 <section id="rosterView" class="hidden"><div class="roster-back"><button data-view="explore"><svg class="ui-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg> 시공자 탐색</button></div><div class="toolbar roster-toolbar"><input class="rostersearch" id="rosterSearch" type="search" placeholder="이름·연락처·차량번호 검색" aria-label="명단 검색"><div class="inline"><a class="sheet-edit" href="#" data-sheet-link="workers" target="_blank" rel="noopener noreferrer" aria-label="명단 수정하기 — 구글 스프레드시트 새 탭 열기">명단 수정하기</a><button data-refresh><svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg> 명단 업데이트</button><button id="removeCache" type="button">기기 명단 삭제</button></div></div><div class="notice info">‘명단 수정하기’를 누르면 구글 스프레드시트가 새 탭으로 열립니다. 저장 후 이 화면으로 돌아와 ‘명단 업데이트’를 눌러주세요.</div><div class="rostergrid" id="rosterList"></div></section>
-<section id="pricesView" class="hidden" data-ui-version="4.2.7">
+<section id="pricesView" class="hidden" data-ui-version="4.2.8">
  <div class="price-controls">
   <div class="toolbar"><div class="inline"><button class="primary" id="loadPrices">단가표 새로고침</button><a class="sheet-edit" href="#" data-sheet-link="prices" target="_blank" rel="noopener noreferrer">원본 단가표</a></div><span class="sub" id="priceUpdated">저장된 단가표를 확인하는 중…</span></div>
   <div class="price-search"><input type="search" id="priceSearch" placeholder="제품명·브랜드·규격 검색" aria-label="제품 검색"><select id="priceBrand" aria-label="브랜드"><option value="">전체 브랜드</option></select></div>
@@ -983,7 +983,7 @@ window.PriceUI = (function () {
 
 </script>
 
-<footer class="footer"><span><span id="footerContext">영진플로링 멀티툴 · 시공자 탐색</span> <span style="opacity:.6">/ v4.2.7</span></span><span id="footerHint">미배치는 작업 가능 확정이 아닙니다. 휴무·특이사항을 확인해주세요.</span></footer></main></div>
+<footer class="footer"><span><span id="footerContext">영진플로링 멀티툴 · 시공자 탐색</span> <span style="opacity:.6">/ v4.2.8</span></span><span id="footerHint">미배치는 작업 가능 확정이 아닙니다. 휴무·특이사항을 확인해주세요.</span></footer></main></div>
 <nav class="one-bottom-nav" aria-label="모바일 주 메뉴"><button type="button" data-view="explore"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>탐색</button><button type="button" data-view="today"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span>오늘</button><button type="button" data-view="schedule"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="4"/><path d="M8 2.8v3M16 2.8v3M3.5 9.5h17"/><circle cx="12" cy="14.8" r="1.2" fill="currentColor" stroke="none"/></svg></span>일정</button><button type="button" data-view="checklist"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg></span>등록</button><button type="button" data-view="prices" aria-label="제품·단가 조회"><span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 3.5H6.5a3 3 0 0 0-3 3v6.1a2.5 2.5 0 0 0 .7 1.8l6.9 6.9a2.5 2.5 0 0 0 3.5 0l5.7-5.7a2.5 2.5 0 0 0 0-3.5l-6.9-6.9a2.5 2.5 0 0 0-1.8-.7Z"/><circle cx="8.2" cy="8.2" r="1.3" fill="currentColor" stroke="none"/></svg></span>제품·단가</button></nav><div class="mobilebar"><button data-refresh><svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg> 명단 갱신</button><button class="primary" data-analyze>클립보드에서 탐색</button></div><div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <dialog id="helpDialog" class="help-dialog" aria-labelledby="helpTitle"><header class="help-header"><h2 id="helpTitle">영진플로링 멀티툴 사용방법</h2><p>처음 시작하는 방법부터 현장 수정·로스율 확인까지</p></header><div class="help-body"><details class="help-topic" open><summary>처음 사용하는 분: 먼저 확인하세요</summary><div class="help-content"><p>회사에서 안내받은 웹앱 주소를 열고 Google 계정으로 로그인하면 30일간 자동 유지됩니다. 모바일은 하단 플로팅 메뉴로 화면을 이동하며, 화면 상단에서 아래로 당겨 새로고침하거나 달력을 좌우로 스와이프해 주·월을 넘길 수 있습니다. 일정의 원본 대장은 일정 화면 상단의 <strong>원본 대장</strong> 버튼으로 열 수 있습니다. 접근·편집 권한 오류가 나오면 담당자에게 사용하는 Google 계정을 알려주세요.</p><ol><li><strong>시공자 탐색</strong>을 사용하려면 먼저 <strong>명단 업데이트</strong>를 누릅니다.</li><li>앱 접속 시 일정을 한 번 자동으로 불러옵니다. <strong>오늘 실측 / 실측·시공 일정</strong>에서 바로 확인하고, 최신 내용이 필요하면 <strong>일정 불러오기</strong>를 누릅니다. 두 화면은 불러온 일정을 함께 사용합니다.</li><li><strong>체크리스트 생성</strong>에서는 메모로 자동 입력하거나 현장 정보를 직접 입력합니다.</li></ol><p class="help-note">시공자 탐색은 ERP에서 복사한 일정 기준입니다. 실측·시공 일정 화면은 현장관리대장 기준이므로, ERP를 붙여넣는 것만으로 대장에 현장이 추가되지는 않습니다.</p></div></details>
 <details class="help-topic"><summary>1. 시공자 탐색과 결과 확인</summary><div class="help-content"><ol><li>이카운트 ERP에서 확인할 날짜의 일정을 조회합니다.</li><li><strong>표 머리글과 해당 날짜의 전체 접수</strong>를 복사합니다. 모바일에서 메뉴까지 함께 복사되어도 분석할 수 있습니다.</li><li>탐색기로 돌아와 <strong>클립보드에서 탐색</strong>을 누릅니다. 읽기 권한을 요청하면 허용합니다.</li><li>클립보드를 읽지 못하면 <strong>직접 붙여넣기</strong> 창에 내용을 붙여넣고 <strong>붙여넣은 내용 탐색</strong>을 누릅니다.</li><li><strong>미배치 → 배치 → 확인 필요 → 시공 외</strong> 탭을 차례로 확인합니다. 이름·연락처·차량번호와 자체·외주 분류로 좁혀 볼 수 있습니다.</li></ol><ul><li><strong>미배치:</strong> 복사한 일정에서 시공 배치가 확인되지 않은 팀입니다. 실제 작업 가능 여부는 휴무·특이사항을 별도로 확인합니다.</li><li><strong>배치:</strong> 시공 일정에서 확인된 팀입니다. 등록된 팀원 한 명이 나오면 같은 팀 전체를 배치로 봅니다.</li><li><strong>확인 필요:</strong> 미등록 이름·오타 의심·여러 현장 접수 등을 원본과 비교합니다. 여러 현장이라고 모두 중복 접수인 것은 아닙니다.</li><li><strong>시공 외:</strong> 자재만·본사화물·직배등록·보관용 등입니다. 주소에 <strong>시공못함</strong>이 적힌 접수만 있는 팀도 배치·미배치에서 제외됩니다.</li></ul><p>결과는 복사한 범위만 반영합니다. 여러 날짜를 함께 복사했다면 날짜 안내를 확인하세요. 필요하면 <strong>CSV 저장</strong> 또는 <strong>인쇄</strong>를 사용합니다.</p></div></details>
@@ -1341,6 +1341,97 @@ const YJUtils = (window.YJUtils = {
     try {
       localStorage.removeItem(key);
     } catch (e) {}
+  },
+  FormDraft: class FormDraft {
+    constructor(storageKey, spec = {}) {
+      this.key = storageKey || '';
+      this.spec = spec;
+      this._snapshot = '';
+    }
+    _el(id) {
+      if (typeof this.spec.getEl === 'function') return this.spec.getEl(id);
+      return globalThis.document?.getElementById?.(id) || null;
+    }
+    capture() {
+      const out = {};
+      const { fields = {}, checks = {}, extraIds = [], excludeKeys = [] } = this.spec;
+      for (const [k, id] of Object.entries(fields)) {
+        if (excludeKeys.includes(k)) continue;
+        out['f:' + k] = String(this._el(id)?.value || '');
+      }
+      for (const [k, id] of Object.entries(checks)) {
+        out['c:' + k] = !!this._el(id)?.checked;
+      }
+      for (const id of extraIds) {
+        out['e:' + id] = String(this._el(id)?.value || '');
+      }
+      return out;
+    }
+    markClean() {
+      this._snapshot = JSON.stringify(this.capture());
+    }
+    isDirty() {
+      return !!this._snapshot && JSON.stringify(this.capture()) !== this._snapshot;
+    }
+    resetSnapshot() {
+      this._snapshot = '';
+    }
+    save(extraPayload) {
+      if (!this.key) return;
+      const data = this.capture();
+      const ignoreVals = new Set(this.spec.ignoreEmptyValues || []);
+      const ignoreKeys = new Set(this.spec.ignoreEmptyKeys || []);
+      let hasAny = false;
+      for (const [k, v] of Object.entries(data)) {
+        if (typeof v === 'boolean') {
+          if (v) hasAny = true;
+        } else if (v.trim() && !ignoreVals.has(v) && !ignoreKeys.has(k.slice(2))) {
+          hasAny = true;
+        }
+      }
+      if (extraPayload && Object.values(extraPayload).some((v) => String(v || '').trim())) hasAny = true;
+      YJUtils.saveDraft(this.key, hasAny ? { data, extra: extraPayload || null } : null);
+    }
+    restore(onExtra) {
+      if (!this.key) return false;
+      const saved = YJUtils.readDraft(this.key);
+      if (!saved || !saved.data) return false;
+      const { fields = {}, checks = {}, extraIds = [], excludeKeys = [] } = this.spec;
+      const ignoreKeys = new Set(this.spec.ignoreEmptyKeys || []);
+      let restoredAny = false;
+      for (const [k, id] of Object.entries(fields)) {
+        if (excludeKeys.includes(k)) continue;
+        const key = 'f:' + k;
+        const el = this._el(id);
+        if (key in saved.data && el) {
+          const val = String(saved.data[key] ?? '');
+          el.value = val;
+          if (val.trim() && !ignoreKeys.has(k)) restoredAny = true;
+        }
+      }
+      for (const [k, id] of Object.entries(checks)) {
+        const key = 'c:' + k;
+        const el = this._el(id);
+        if (key in saved.data && el) {
+          el.checked = !!saved.data[key];
+          if (saved.data[key]) restoredAny = true;
+        }
+      }
+      for (const id of extraIds) {
+        const key = 'e:' + id;
+        const el = this._el(id);
+        if (key in saved.data && el) {
+          const val = String(saved.data[key] ?? '');
+          el.value = val;
+          if (val.trim()) restoredAny = true;
+        }
+      }
+      if (saved.extra && typeof onExtra === 'function' && onExtra(saved.extra)) restoredAny = true;
+      return restoredAny;
+    }
+    clear() {
+      if (this.key) YJUtils.clearDraft(this.key);
+    }
   },
 });
 function haptic(ms = 10) {
@@ -2380,6 +2471,41 @@ window.MeasurementUI = (() => {
     d.setUTCDate(d.getUTCDate() - d.getUTCDay());
     return d;
   }
+  class ScheduleStore {
+    constructor() {
+      this._list = [];
+      this._byRow = new Map();
+    }
+    get(row) {
+      return this._byRow.get(Number(row));
+    }
+    replaceAll(list) {
+      this._list = Array.isArray(list) ? list : [];
+      this._byRow.clear();
+      for (const s of this._list) {
+        if (s && s.row != null) this._byRow.set(Number(s.row), s);
+      }
+      sites = this._list;
+    }
+    upsert(site) {
+      if (!site || site.row == null) return;
+      const key = Number(site.row);
+      const next = this._byRow.has(key)
+        ? this._list.filter((s) => Number(s.row) !== key).concat(site)
+        : this._list.concat(site);
+      this._list = next;
+      this._byRow.set(key, site);
+      sites = this._list;
+    }
+    remove(row) {
+      const key = Number(row);
+      if (!this._byRow.has(key)) return;
+      this._byRow.delete(key);
+      this._list = this._list.filter((s) => Number(s.row) !== key);
+      sites = this._list;
+    }
+  }
+  const scheduleStore = new ScheduleStore();
   let sites = [],
     fetchedAt = '',
     week = startOfWeek(seoulToday()),
@@ -2491,11 +2617,13 @@ window.MeasurementUI = (() => {
         localStorage.removeItem(key);
         return;
       }
-      sites = saved.sites.map((s) => {
-        const clean = { ...s };
-        delete clean.password;
-        return clean;
-      });
+      scheduleStore.replaceAll(
+        saved.sites.map((s) => {
+          const clean = { ...s };
+          delete clean.password;
+          return clean;
+        }),
+      );
       fetchedAt = saved.fetchedAt;
       invalidDates = Number(saved.invalidDates) || 0;
       showingSavedSchedule = true;
@@ -2593,7 +2721,7 @@ window.MeasurementUI = (() => {
     }
     const weekDlg = by('weekEventDialog');
     if (weekDlg?.open && weekDlg.dataset.detailRow) {
-      const s = sites.find((x) => x.row === Number(weekDlg.dataset.detailRow));
+      const s = scheduleStore.get(weekDlg.dataset.detailRow);
       const t = weekDlg.dataset.detailKind || 'measure';
       if (s && typeof eventCard === 'function' && typeof historyMarkup === 'function') {
         by('weekEventTitle').textContent =
@@ -2605,7 +2733,7 @@ window.MeasurementUI = (() => {
     }
     const siteDlg = by('siteDetailDialog');
     if (siteDlg?.open && siteDlg.dataset.detailRow) {
-      const s = sites.find((x) => x.row === Number(siteDlg.dataset.detailRow));
+      const s = scheduleStore.get(siteDlg.dataset.detailRow);
       if (s && typeof eventCard === 'function' && typeof historyMarkup === 'function') {
         const t = s.kind === 'repair' ? 'repair' : s.measureDate ? 'measure' : 'work';
         by('siteDetailBody').innerHTML = eventCard({ site: s, type: t }, false, true) + historyMarkup(s);
@@ -2659,7 +2787,7 @@ window.MeasurementUI = (() => {
   function acceptCreatedSite(site) {
     if (!site || !Number.isInteger(site.row) || site.row < 2 || !site.version || !Array.isArray(site.materials)) return false;
     if (scheduleLoading || !fetchedAt || showingSavedSchedule) pendingCreatedSites.set(site.row, site);
-    sites = sites.filter(s => s.row !== site.row).concat(site);
+    scheduleStore.upsert(site);
     if (!fetchedAt) { fetchedAt = new Date().toISOString(); showingSavedSchedule = true; }
     rememberSchedules(); renderSchedule(); renderToday();
     return true;
@@ -2763,7 +2891,7 @@ window.MeasurementUI = (() => {
       calendarMode !== 'week'
     )
       return false;
-    const site = sites.find((s) => s.row === Number(handle.dataset.dragRow)),
+    const site = scheduleStore.get(handle.dataset.dragRow),
       type = handle.dataset.dragKind;
     if (!site || site.kind === 'repair' || !['measure', 'work'].includes(type)) return false;
     weekDrag = {
@@ -2799,7 +2927,7 @@ window.MeasurementUI = (() => {
     const end = new Date(week);
     end.setUTCDate(end.getUTCDate() + 6);
     if (date < dayText(week) || date > dayText(end)) return;
-    const site = sites.find((s) => s.row === drag.row);
+    const site = scheduleStore.get(drag.row);
     if (!site || site.version !== drag.version) {
       reportError('일정이 변경됐습니다. 다시 불러온 뒤 이동해주세요.');
       return;
@@ -3069,7 +3197,7 @@ window.MeasurementUI = (() => {
     by('moreSites').classList.toggle('hidden', found.length <= siteLimit);
   }
   function editSearchedSite(row, kind) {
-    const site = sites.find((s) => s.row === row);
+    const site = scheduleStore.get(row);
     if (!site || !requireCurrentSchedule()) return;
     openScheduleEdit({
       target: {
@@ -3088,7 +3216,7 @@ window.MeasurementUI = (() => {
     }
     const button = event.target.closest('[data-site-detail]');
     if (!button) return;
-    const site = sites.find((s) => s.row === Number(button.dataset.siteDetail));
+    const site = scheduleStore.get(button.dataset.siteDetail);
     if (!site) return;
     const eventType = site.kind === 'repair' ? 'repair' : site.measureDate ? 'measure' : 'work';
     by('siteDetailDialog').dataset.detailRow = String(site.row);
@@ -3375,7 +3503,8 @@ window.MeasurementUI = (() => {
     if (!button) return false;
     if (!requireCurrentSchedule()) return true;
     const row = Number(button.dataset.completeRepair),
-      site = sites.find((s) => s.row === row && s.kind === 'repair');
+      found = scheduleStore.get(row),
+      site = found && found.kind === 'repair' ? found : null;
     if (!site || site.status === '완료' || completingRepairs.has(row)) return true;
     completingRepairs.add(row);
     button.disabled = true;
@@ -3395,7 +3524,7 @@ window.MeasurementUI = (() => {
       ]);
       if (!result?.site || result.site.kind !== 'repair')
         throw Error('완료 저장 응답을 확인해주세요.');
-      sites = sites.filter((s) => s.row !== row).concat(result.site);
+      scheduleStore.upsert(result.site);
       refreshAllScheduleViews();
       if (typeof toast === 'function') toast('보수 완료로 저장했습니다.');
     } catch (e) {
@@ -3454,8 +3583,8 @@ window.MeasurementUI = (() => {
       loadedCacheScope = data.cacheScope || '';
       showingSavedSchedule = false;
       snapshotDirty = false;
-      sites = data.sites;
-      for (const site of pendingCreatedSites.values()) sites = sites.filter(s => s.row !== site.row).concat(site);
+      scheduleStore.replaceAll(data.sites);
+      for (const site of pendingCreatedSites.values()) scheduleStore.upsert(site);
       pendingCreatedSites.clear();
       fetchedAt = data.fetchedAt;
       lastScheduleLoadedAt = Date.now();
@@ -3495,7 +3624,7 @@ window.MeasurementUI = (() => {
     const button = event.target.closest('[data-delete-schedule]');
     if (!button) return false;
     if (!requireCurrentSchedule() || savingDates || scheduleLoading) return true;
-    const site = sites.find((s) => s.row === Number(button.dataset.deleteSchedule)),
+    const site = scheduleStore.get(button.dataset.deleteSchedule),
       type = button.dataset.deleteKind;
     if (!site || site.kind === 'repair' || !['measure', 'work'].includes(type) || site[type + 'Deleted']) return true;
     deletingSchedule = { row: site.row, version: site.version, type };
@@ -3533,7 +3662,7 @@ window.MeasurementUI = (() => {
   by('confirmScheduleDelete').onclick = async () => {
     if (savingDates || !deletingSchedule) return;
     const request = deletingSchedule,
-      site = sites.find((s) => s.row === request.row);
+      site = scheduleStore.get(request.row);
     if (!site || site.version !== request.version) {
       reportError('다른 곳에서 일정이 변경됐습니다. 다시 불러온 뒤 삭제해주세요.');
       return;
@@ -3566,11 +3695,7 @@ window.MeasurementUI = (() => {
       refreshAllScheduleViews();
       if (result.checklistSynced === false) {
         request.version = result.version;
-        if (editingSite?.row === site.row) {
-          Object.assign(editingSite, site);
-          by('editMeasureDate').value = site.measureDate;
-          by('editWorkDate').value = site.workDate;
-        }
+        siteEditModal.syncFromSite(site);
         by('confirmScheduleDelete').textContent = '체크리스트 다시 반영';
         reportError(
           result.warning ||
@@ -3579,8 +3704,7 @@ window.MeasurementUI = (() => {
         return;
       }
       by('scheduleDeleteDialog').close();
-      by('scheduleEditDialog').close();
-      editingSite = null;
+      siteEditModal.close();
       deletingSchedule = null;
       if (typeof toast === 'function')
         toast(eventName(request.type) + ' 일정 삭제 완료 · 대장·체크리스트 반영 완료');
@@ -3597,287 +3721,339 @@ window.MeasurementUI = (() => {
     }
   };
 
-  let checklistOptionsLoaded = false;
-  let checklistLoadToken = 0;
-  const CHECKLIST_OPTION_IDS = [
-    'editPassword',
-    'editBaseboard',
-    'editProtection',
-    'editSiliconeOurs',
-    'editSiliconeMfg',
-    'editSiliconeName',
-  ];
-
-  function setChecklistOptionControlsDisabled(disabled) {
-    for (const id of CHECKLIST_OPTION_IDS) {
-      const el = by(id);
-      if (el) el.disabled = disabled;
-    }
-  }
-
-  function openScheduleEdit(event) {
-    if (openScheduleDelete(event)) return true;
-    const button = event.target.closest('[data-edit-schedule]');
-    if (!button || savingDates) return false;
-    if (!requireCurrentSchedule()) return true;
-    const site = sites.find((s) => s.row === Number(button.dataset.editSchedule));
-    if (!site) return false;
-    if (site.kind === 'repair') {
-      window.RepairUI?.edit(site);
-      return true;
-    }
-    editingSite = { ...site };
-    const deleteKind = button.dataset.editKind === 'work' ? 'work' : 'measure';
-    by('deleteFromScheduleEdit').setAttribute('data-delete-schedule', String(site.row));
-    by('deleteFromScheduleEdit').setAttribute('data-delete-kind', deleteKind);
-    by('deleteFromScheduleEdit').textContent = eventName(deleteKind) + ' 일정 삭제';
-    by('deleteFromScheduleEdit').disabled =
-      !!site[deleteKind + 'Deleted'];
-    by('saveScheduleEdit').textContent = '변경 저장';
-    by('editClient').value = site.client || '';
-    by('editPhone').value = site.phone || '';
-    by('editSiteAddress').value = site.address || '';
-    by('editPassword').value = '';
-    by('editMaterial1').value = site.materials?.[0] || '';
-    by('editMaterial2').value = site.materials?.[1] || '';
-    by('editMeasureDate').value = site.measureDate;
-    by('editWorkDate').value = site.workDate;
-    by('editBaseboard').value = '';
-    by('editProtection').checked = false;
-    by('editSiliconeOurs').checked = false;
-    by('editSiliconeMfg').checked = false;
-    by('editSiliconeName').value = '';
-    by('editNotes').value = site.notes || '';
-    by('editExtraOptions').open = false;
-    function updateExtraSummaryBadge() {
-      const badge = by('editExtraSummaryBadge');
-      if (!badge) return;
-      const tags = [];
-      if (by('editProtection').checked) tags.push('보양');
-      if (by('editBaseboard').value.trim()) tags.push('걸레받이');
-      if (by('editSiliconeMfg').checked) tags.push('제조사 실리콘');
-      else if (by('editSiliconeOurs').checked) tags.push('실리콘');
-      if (by('editNotes').value.trim()) tags.push('메모');
-      badge.textContent = tags.join(' · ');
-      badge.classList.toggle('hidden', tags.length === 0);
-    }
-    updateExtraSummaryBadge();
-    by('editProtection').onchange = updateExtraSummaryBadge;
-    by('editBaseboard').oninput = updateExtraSummaryBadge;
-    by('editSiliconeOurs').onchange = updateExtraSummaryBadge;
-    by('editNotes').oninput = updateExtraSummaryBadge;
-    by('editSiliconeMfg').onchange = () => {
-      if (by('editSiliconeMfg').checked) by('editSiliconeOurs').checked = true;
-      updateExtraSummaryBadge();
-    };
-    by('editSiliconeName').oninput = () => {
-      if (by('editSiliconeName').value.trim()) {
-        by('editSiliconeMfg').checked = true;
-        by('editSiliconeOurs').checked = true;
-      }
-      updateExtraSummaryBadge();
-    };
-    checklistOptionsLoaded = false;
-    const loadToken = ++checklistLoadToken;
-    if (site.checklistUrl) {
-      setChecklistOptionControlsDisabled(true);
-      by('editChecklistLoadHint').textContent = '체크리스트에서 보양·걸레받이·실리콘 정보를 불러오는 중…';
-      call('updateSiteScheduleDates', [{ row: site.row, readChecklistOnly: true }])
-        .then((details) => {
-          if (loadToken !== checklistLoadToken || !editingSite || editingSite.row !== site.row) return;
-          const wasClean = captureScheduleEditSnapshot() === scheduleEditSnapshot;
-          checklistOptionsLoaded = true;
-          by('editPassword').value = details.password || '';
-          by('editBaseboard').value = details.baseboard || '';
-          by('editProtection').checked = !!details.hasProtection;
-          by('editSiliconeOurs').checked = !!details.siliconeOurs;
-          by('editSiliconeMfg').checked = !!details.isManufacturerSilicone;
-          by('editSiliconeName').value = details.siliconeName || '';
-          if (typeof details.notes === 'string' && by('editNotes').value === (site.notes || '')) {
-            by('editNotes').value = details.notes;
-          }
-          setChecklistOptionControlsDisabled(false);
-          updateExtraSummaryBadge();
-          if (wasClean) scheduleEditSnapshot = captureScheduleEditSnapshot();
-          by('editChecklistLoadHint').textContent =
-            '체크리스트 현재 값을 불러왔습니다. 수정 후 변경 저장을 누르면 대장과 체크리스트에 반영됩니다.';
-        })
-        .catch(() => {
-          if (loadToken !== checklistLoadToken || !editingSite || editingSite.row !== site.row) return;
-          by('editChecklistLoadHint').textContent =
-            '보양·걸레받이·실리콘 정보를 불러오지 못했습니다. (일정·자재·주소·특이사항은 저장 가능)';
-        });
-    } else {
-      setChecklistOptionControlsDisabled(true);
-      by('editChecklistLoadHint').textContent =
-        '연결된 체크리스트가 없어 보양·걸레받이·실리콘은 수정할 수 없습니다.';
-    }
-    by('scheduleEditStatus').textContent = '';
-    scheduleEditSnapshot = captureScheduleEditSnapshot();
-    by('scheduleEditDialog').showModal();
-    return true;
-  }
-  let scheduleEditSnapshot = '';
-  function captureScheduleEditSnapshot() {
-    return JSON.stringify([
-      by('editClient').value,
-      by('editPhone').value,
-      by('editSiteAddress').value,
-      by('editPassword').value,
-      by('editMaterial1').value,
-      by('editMaterial2').value,
-      by('editMeasureDate').value,
-      by('editWorkDate').value,
-      by('editBaseboard').value,
-      by('editProtection').checked,
-      by('editSiliconeOurs').checked,
-      by('editSiliconeMfg').checked,
-      by('editSiliconeName').value,
-      by('editNotes').value,
-    ]);
-  }
-  function canDiscardScheduleEdit() {
-    if (!editingSite || !scheduleEditSnapshot) return true;
-    if (captureScheduleEditSnapshot() === scheduleEditSnapshot) return true;
-    if (typeof globalThis.confirm !== 'function') return true;
-    return globalThis.confirm('수정 중인 내용이 저장되지 않았습니다. 창을 닫을까요?');
-  }
-  const SCHEDULE_EDIT_BASE_IDS = [
-    'saveScheduleEdit',
-    'cancelScheduleEdit',
-    'deleteFromScheduleEdit',
-    'editClient',
-    'editPhone',
-    'editSiteAddress',
-    'editMeasureDate',
-    'editWorkDate',
-    'editMaterial1',
-    'editMaterial2',
-    'editNotes',
-  ];
-
-  function setScheduleEditBusy(busy) {
-    for (const id of SCHEDULE_EDIT_BASE_IDS) by(id).disabled = busy;
-    setChecklistOptionControlsDisabled(busy || !checklistOptionsLoaded);
-  }
-
-  function applySiteUpdate(target, result, input) {
+  function applySiteUpdate(target, result, input, fallback) {
     if (!target) return;
     Object.assign(target, {
-      client: result.client || target.client || editingSite?.client,
-      address: result.address || target.address || editingSite?.address,
+      client: result.client || target.client || fallback?.client,
+      address: result.address || target.address || fallback?.address,
       phone: result.phone !== undefined ? result.phone : input.phone,
       notes: result.notes !== undefined ? result.notes : input.notes,
       measureDate: result.measureDate,
       workDate: result.workDate,
       measureDeleted: result.measureDeleted,
       workDeleted: result.workDeleted,
-      materials: result.materials || target.materials || editingSite?.materials,
-      lossRates: result.lossRates || target.lossRates || editingSite?.lossRates,
+      materials: result.materials || target.materials || fallback?.materials,
+      lossRates: result.lossRates || target.lossRates || fallback?.lossRates,
       version: result.version,
     });
   }
 
-  async function saveScheduleDates(event, allowPastDates = false) {
-    event.preventDefault();
-    if (savingDates || !editingSite) return;
-    if (!by('scheduleEditForm').reportValidity()) {
-      reportError('실측일·시공일을 유효한 날짜로 입력해주세요.');
-      return;
-    }
-    const nextClient = by('editClient').value.trim();
-    if (!nextClient) {
-      reportError('업체명을 입력해주세요.');
-      by('editClient').focus();
-      return;
-    }
-    const nextAddress = by('editSiteAddress').value.trim();
-    if (!nextAddress) {
-      reportError('현장 주소를 입력해주세요.');
-      by('editSiteAddress').focus();
-      return;
-    }
-    const input = {
-      row: editingSite.row,
-      version: editingSite.version,
-      client: nextClient,
-      phone: by('editPhone').value.trim(),
-      address: nextAddress,
-      notes: by('editNotes').value,
-      measureDate: by('editMeasureDate').value,
-      workDate: by('editWorkDate').value,
-      materials: [by('editMaterial1').value.trim(), by('editMaterial2').value.trim()],
-    };
-    if (checklistOptionsLoaded) {
-      input.password = by('editPassword').value.trim();
-      input.checklistOptions = {
-        hasProtection: by('editProtection').checked,
-        siliconeOurs: by('editSiliconeMfg').checked || by('editSiliconeOurs').checked,
-        isManufacturerSilicone: by('editSiliconeMfg').checked,
-        siliconeName: by('editSiliconeName').value.trim(),
-        baseboard: by('editBaseboard').value.trim(),
+  class SiteEditModal {
+    constructor() {
+      this.el = {
+        dialog: by('scheduleEditDialog'),
+        form: by('scheduleEditForm'),
+        saveBtn: by('saveScheduleEdit'),
+        cancelBtn: by('cancelScheduleEdit'),
+        deleteBtn: by('deleteFromScheduleEdit'),
+        client: by('editClient'),
+        phone: by('editPhone'),
+        address: by('editSiteAddress'),
+        password: by('editPassword'),
+        material1: by('editMaterial1'),
+        material2: by('editMaterial2'),
+        measureDate: by('editMeasureDate'),
+        workDate: by('editWorkDate'),
+        baseboard: by('editBaseboard'),
+        protection: by('editProtection'),
+        siliconeOurs: by('editSiliconeOurs'),
+        siliconeMfg: by('editSiliconeMfg'),
+        siliconeName: by('editSiliconeName'),
+        notes: by('editNotes'),
+        extraOptions: by('editExtraOptions'),
+        extraBadge: by('editExtraSummaryBadge'),
+        loadHint: by('editChecklistLoadHint'),
+        status: by('scheduleEditStatus'),
       };
+      this.baseControls = [
+        this.el.saveBtn,
+        this.el.cancelBtn,
+        this.el.deleteBtn,
+        this.el.client,
+        this.el.phone,
+        this.el.address,
+        this.el.measureDate,
+        this.el.workDate,
+        this.el.material1,
+        this.el.material2,
+        this.el.notes,
+      ];
+      this.optionControls = [
+        this.el.password,
+        this.el.baseboard,
+        this.el.protection,
+        this.el.siliconeOurs,
+        this.el.siliconeMfg,
+        this.el.siliconeName,
+      ];
+      this.checklistLoaded = false;
+      this.loadToken = 0;
+      this.draft = globalThis.YJUtils?.FormDraft
+        ? new YJUtils.FormDraft('', {
+            getEl: by,
+            fields: {
+              client: 'editClient',
+              phone: 'editPhone',
+              address: 'editSiteAddress',
+              password: 'editPassword',
+              material1: 'editMaterial1',
+              material2: 'editMaterial2',
+              measureDate: 'editMeasureDate',
+              workDate: 'editWorkDate',
+              baseboard: 'editBaseboard',
+              siliconeName: 'editSiliconeName',
+              notes: 'editNotes',
+            },
+            checks: {
+              protection: 'editProtection',
+              siliconeOurs: 'editSiliconeOurs',
+              siliconeMfg: 'editSiliconeMfg',
+            },
+          })
+        : null;
+      this._bindOptionListeners();
     }
-    if (!allowPastDates) {
-      const today = dayText(seoulToday());
-      const past = [];
-      if (
-        /^\d{4}-\d{2}-\d{2}$/.test(input.measureDate || '') &&
-        input.measureDate < today &&
-        input.measureDate !== editingSite.measureDate
-      ) {
-        past.push({ label: '실측일', date: input.measureDate, inputId: 'editMeasureDate' });
+    _bindOptionListeners() {
+      const update = () => this.updateExtraSummaryBadge();
+      if (this.el.protection) this.el.protection.onchange = update;
+      if (this.el.baseboard) this.el.baseboard.oninput = update;
+      if (this.el.siliconeOurs) this.el.siliconeOurs.onchange = update;
+      if (this.el.notes) this.el.notes.oninput = update;
+      if (this.el.siliconeMfg) {
+        this.el.siliconeMfg.onchange = () => {
+          if (this.el.siliconeMfg.checked) this.el.siliconeOurs.checked = true;
+          this.updateExtraSummaryBadge();
+        };
       }
-      if (
-        /^\d{4}-\d{2}-\d{2}$/.test(input.workDate || '') &&
-        input.workDate < today &&
-        input.workDate !== editingSite.workDate
-      ) {
-        past.push({ label: '시공일', date: input.workDate, inputId: 'editWorkDate' });
-      }
-      if (past.length) {
-        confirmPastDates(
-          past,
-          '이 과거 날짜 그대로 일정을 변경할까요?',
-          () => saveScheduleDates({ preventDefault() {} }, true),
-        );
-        return;
+      if (this.el.siliconeName) {
+        this.el.siliconeName.oninput = () => {
+          if (this.el.siliconeName.value.trim()) {
+            this.el.siliconeMfg.checked = true;
+            this.el.siliconeOurs.checked = true;
+          }
+          this.updateExtraSummaryBadge();
+        };
       }
     }
-    savingDates = true;
-    setScheduleEditBusy(true);
-    by('scheduleEditStatus').textContent = '관리대장과 체크리스트에 반영 중…';
-    try {
-      const result = await call('updateSiteScheduleDates', [input]),
-        site = sites.find((s) => s.row === result.row);
-      applySiteUpdate(site, result, input);
-      if (result.invalidDateFixed) invalidDates = Math.max(0, invalidDates - 1);
-      refreshAllScheduleViews();
-      const message =
-        result.checklistSynced === false
-          ? '대장 저장 · 체크리스트 재반영 필요'
-          : '대장·체크리스트 반영 완료';
-      by('scheduleStatus').textContent = message + ' · ' + by('scheduleStatus').textContent;
-      by('todayStatus').textContent = message + ' · ' + by('todayStatus').textContent;
-      if (result.checklistSynced === false) {
-        applySiteUpdate(editingSite, result, input);
-        by('scheduleEditStatus').textContent = '체크리스트 다시 반영을 눌러주세요.';
-        reportError(result.warning);
-        by('saveScheduleEdit').textContent = '체크리스트 다시 반영';
-        return;
+    updateExtraSummaryBadge() {
+      const badge = this.el.extraBadge;
+      if (!badge) return;
+      const tags = [];
+      if (this.el.protection.checked) tags.push('보양');
+      if (this.el.baseboard.value.trim()) tags.push('걸레받이');
+      if (this.el.siliconeMfg.checked) tags.push('제조사 실리콘');
+      else if (this.el.siliconeOurs.checked) tags.push('실리콘');
+      if (this.el.notes.value.trim()) tags.push('메모');
+      badge.textContent = tags.join(' · ');
+      badge.classList.toggle('hidden', tags.length === 0);
+    }
+    setOptionControlsDisabled(disabled) {
+      for (const el of this.optionControls) {
+        if (el) el.disabled = disabled;
       }
-      by('scheduleEditDialog').close();
+    }
+    setBusy(isBusy) {
+      for (const el of this.baseControls) {
+        if (el) el.disabled = isBusy;
+      }
+      this.setOptionControlsDisabled(isBusy || !this.checklistLoaded);
+    }
+    syncFromSite(site) {
+      if (editingSite?.row === site.row) {
+        Object.assign(editingSite, site);
+        this.el.measureDate.value = site.measureDate;
+        this.el.workDate.value = site.workDate;
+      }
+    }
+    canDiscard() {
+      if (!editingSite || !this.draft || !this.draft.isDirty()) return true;
+      if (typeof globalThis.confirm !== 'function') return true;
+      return globalThis.confirm('수정 중인 내용이 저장되지 않았습니다. 창을 닫을까요?');
+    }
+    close() {
+      if (this.el.dialog.open) this.el.dialog.close();
       editingSite = null;
-      scheduleEditSnapshot = '';
-      if (typeof toast === 'function') toast(message);
-    } catch (e) {
-      by('scheduleEditStatus').textContent = '';
-      reportError(e.message + ' 저장 결과가 불확실하면 닫은 뒤 일정을 다시 불러와 확인해주세요.');
-    } finally {
-      savingDates = false;
-      setScheduleEditBusy(false);
+      this.draft?.resetSnapshot();
+    }
+    open(site, deleteKind) {
+      editingSite = { ...site };
+      this.el.deleteBtn.setAttribute('data-delete-schedule', String(site.row));
+      this.el.deleteBtn.setAttribute('data-delete-kind', deleteKind);
+      this.el.deleteBtn.textContent = eventName(deleteKind) + ' 일정 삭제';
+      this.el.deleteBtn.disabled = !!site[deleteKind + 'Deleted'];
+      this.el.saveBtn.textContent = '변경 저장';
+      this.el.client.value = site.client || '';
+      this.el.phone.value = site.phone || '';
+      this.el.address.value = site.address || '';
+      this.el.password.value = '';
+      this.el.material1.value = site.materials?.[0] || '';
+      this.el.material2.value = site.materials?.[1] || '';
+      this.el.measureDate.value = site.measureDate;
+      this.el.workDate.value = site.workDate;
+      this.el.baseboard.value = '';
+      this.el.protection.checked = false;
+      this.el.siliconeOurs.checked = false;
+      this.el.siliconeMfg.checked = false;
+      this.el.siliconeName.value = '';
+      this.el.notes.value = site.notes || '';
+      this.el.extraOptions.open = false;
+      this.updateExtraSummaryBadge();
+      this.checklistLoaded = false;
+      const token = ++this.loadToken;
+      if (site.checklistUrl) {
+        this.setOptionControlsDisabled(true);
+        this.el.loadHint.textContent = '체크리스트에서 보양·걸레받이·실리콘 정보를 불러오는 중…';
+        call('updateSiteScheduleDates', [{ row: site.row, readChecklistOnly: true }])
+          .then((details) => {
+            if (token !== this.loadToken || !editingSite || editingSite.row !== site.row) return;
+            const wasClean = !this.draft?.isDirty();
+            this.checklistLoaded = true;
+            this.el.password.value = details.password || '';
+            this.el.baseboard.value = details.baseboard || '';
+            this.el.protection.checked = !!details.hasProtection;
+            this.el.siliconeOurs.checked = !!details.siliconeOurs;
+            this.el.siliconeMfg.checked = !!details.isManufacturerSilicone;
+            this.el.siliconeName.value = details.siliconeName || '';
+            if (typeof details.notes === 'string' && this.el.notes.value === (site.notes || '')) {
+              this.el.notes.value = details.notes;
+            }
+            this.setOptionControlsDisabled(false);
+            this.updateExtraSummaryBadge();
+            if (wasClean) this.draft?.markClean();
+            this.el.loadHint.textContent =
+              '체크리스트 현재 값을 불러왔습니다. 수정 후 변경 저장을 누르면 대장과 체크리스트에 반영됩니다.';
+          })
+          .catch(() => {
+            if (token !== this.loadToken || !editingSite || editingSite.row !== site.row) return;
+            this.el.loadHint.textContent =
+              '보양·걸레받이·실리콘 정보를 불러오지 못했습니다. (일정·자재·주소·특이사항은 저장 가능)';
+          });
+      } else {
+        this.setOptionControlsDisabled(true);
+        this.el.loadHint.textContent =
+          '연결된 체크리스트가 없어 보양·걸레받이·실리콘은 수정할 수 없습니다.';
+      }
+      this.el.status.textContent = '';
+      this.draft?.markClean();
+      this.el.dialog.showModal();
+    }
+    async save(event, allowPastDates = false) {
+      event.preventDefault();
+      if (savingDates || !editingSite) return;
+      if (!this.el.form.reportValidity()) {
+        reportError('실측일·시공일을 유효한 날짜로 입력해주세요.');
+        return;
+      }
+      const nextClient = this.el.client.value.trim();
+      if (!nextClient) {
+        reportError('업체명을 입력해주세요.');
+        this.el.client.focus();
+        return;
+      }
+      const nextAddress = this.el.address.value.trim();
+      if (!nextAddress) {
+        reportError('현장 주소를 입력해주세요.');
+        this.el.address.focus();
+        return;
+      }
+      const input = {
+        row: editingSite.row,
+        version: editingSite.version,
+        client: nextClient,
+        phone: this.el.phone.value.trim(),
+        address: nextAddress,
+        notes: this.el.notes.value,
+        measureDate: this.el.measureDate.value,
+        workDate: this.el.workDate.value,
+        materials: [this.el.material1.value.trim(), this.el.material2.value.trim()],
+      };
+      if (this.checklistLoaded) {
+        input.password = this.el.password.value.trim();
+        input.checklistOptions = {
+          hasProtection: this.el.protection.checked,
+          siliconeOurs: this.el.siliconeMfg.checked || this.el.siliconeOurs.checked,
+          isManufacturerSilicone: this.el.siliconeMfg.checked,
+          siliconeName: this.el.siliconeName.value.trim(),
+          baseboard: this.el.baseboard.value.trim(),
+        };
+      }
+      if (!allowPastDates) {
+        const today = dayText(seoulToday());
+        const past = [];
+        if (
+          /^\d{4}-\d{2}-\d{2}$/.test(input.measureDate || '') &&
+          input.measureDate < today &&
+          input.measureDate !== editingSite.measureDate
+        ) {
+          past.push({ label: '실측일', date: input.measureDate, inputId: 'editMeasureDate' });
+        }
+        if (
+          /^\d{4}-\d{2}-\d{2}$/.test(input.workDate || '') &&
+          input.workDate < today &&
+          input.workDate !== editingSite.workDate
+        ) {
+          past.push({ label: '시공일', date: input.workDate, inputId: 'editWorkDate' });
+        }
+        if (past.length) {
+          confirmPastDates(
+            past,
+            '이 과거 날짜 그대로 일정을 변경할까요?',
+            () => this.save({ preventDefault() {} }, true),
+          );
+          return;
+        }
+      }
+      savingDates = true;
+      this.setBusy(true);
+      this.el.status.textContent = '관리대장과 체크리스트에 반영 중…';
+      try {
+        const result = await call('updateSiteScheduleDates', [input]),
+          site = scheduleStore.get(result.row);
+        applySiteUpdate(site, result, input, editingSite);
+        if (result.invalidDateFixed) invalidDates = Math.max(0, invalidDates - 1);
+        refreshAllScheduleViews();
+        const message =
+          result.checklistSynced === false
+            ? '대장 저장 · 체크리스트 재반영 필요'
+            : '대장·체크리스트 반영 완료';
+        by('scheduleStatus').textContent = message + ' · ' + by('scheduleStatus').textContent;
+        by('todayStatus').textContent = message + ' · ' + by('todayStatus').textContent;
+        if (result.checklistSynced === false) {
+          applySiteUpdate(editingSite, result, input, editingSite);
+          this.el.status.textContent = '체크리스트 다시 반영을 눌러주세요.';
+          reportError(result.warning);
+          this.el.saveBtn.textContent = '체크리스트 다시 반영';
+          return;
+        }
+        this.close();
+        if (typeof toast === 'function') toast(message);
+      } catch (e) {
+        this.el.status.textContent = '';
+        reportError(e.message + ' 저장 결과가 불확실하면 닫은 뒤 일정을 다시 불러와 확인해주세요.');
+      } finally {
+        savingDates = false;
+        this.setBusy(false);
+      }
     }
   }
+  const siteEditModal = new SiteEditModal();
+
+  function openScheduleEdit(event) {
+    if (openScheduleDelete(event)) return true;
+    const button = event.target.closest('[data-edit-schedule]');
+    if (!button || savingDates) return false;
+    if (!requireCurrentSchedule()) return true;
+    const site = scheduleStore.get(button.dataset.editSchedule);
+    if (!site) return false;
+    if (site.kind === 'repair') {
+      window.RepairUI?.edit(site);
+      return true;
+    }
+    siteEditModal.open(site, button.dataset.editKind === 'work' ? 'work' : 'measure');
+    return true;
+  }
+  const canDiscardScheduleEdit = () => siteEditModal.canDiscard();
+  const saveScheduleDates = (event, allowPastDates = false) => siteEditModal.save(event, allowPastDates);
   function parseMaterialDimensions(matName) {
     var s = String(matName || '');
     var three = s.match(
@@ -4038,59 +4214,36 @@ window.MeasurementUI = (() => {
     }
   }
 
-  const DRAFT_KEY = 'youngjin-checklist-draft-v1';
-  const DRAFT_MAT_IDS = [
-    'mMaterial1', 'mWidth1', 'mLength1', 'mBox1', 'mLossMode1', 'mLoss1',
-    'mMaterial2', 'mWidth2', 'mLength2', 'mBox2', 'mLossMode2', 'mLoss2',
-  ];
+  const checklistDraft = globalThis.YJUtils?.FormDraft
+    ? new YJUtils.FormDraft('youngjin-checklist-draft-v1', {
+        getEl: by,
+        fields,
+        checks,
+        extraIds: [
+          'mMaterial1', 'mWidth1', 'mLength1', 'mBox1', 'mLossMode1', 'mLoss1',
+          'mMaterial2', 'mWidth2', 'mLength2', 'mBox2', 'mLossMode2', 'mLoss2',
+        ],
+        excludeKeys: ['password'],
+        ignoreEmptyValues: ['auto'],
+      })
+    : null;
   function saveChecklistDraft() {
-    const memo = by('measureMemo')?.value || '';
-    const fVals = {};
-    const cVals = {};
-    const mVals = {};
-    let hasAny = !!memo.trim();
-    for (const [k, id] of Object.entries(fields)) {
-      if (k === 'password') continue;
-      const v = String(by(id)?.value || '');
-      fVals[k] = v;
-      if (v.trim()) hasAny = true;
-    }
-    for (const [k, id] of Object.entries(checks)) {
-      const v = !!by(id)?.checked;
-      cVals[k] = v;
-      if (v) hasAny = true;
-    }
-    for (const id of DRAFT_MAT_IDS) {
-      const v = String(by(id)?.value || '');
-      mVals[id] = v;
-      if (v.trim() && v !== 'auto') hasAny = true;
-    }
-    YJUtils?.saveDraft?.(DRAFT_KEY, hasAny ? { memo, fVals, cVals, mVals } : null);
+    checklistDraft?.save({ memo: by('measureMemo')?.value || '' });
   }
   function clearChecklistDraft() {
-    YJUtils?.clearDraft?.(DRAFT_KEY);
+    checklistDraft?.clear();
   }
   function restoreChecklistDraft() {
-    const saved = YJUtils?.readDraft?.(DRAFT_KEY);
-    if (!saved) return;
-    if (typeof saved.memo === 'string' && by('measureMemo')) by('measureMemo').value = saved.memo;
-    if (saved.fVals) {
-      for (const [k, id] of Object.entries(fields)) {
-        if (k === 'password' || !(k in saved.fVals)) continue;
-        if (by(id)) by(id).value = String(saved.fVals[k] ?? '');
+    const ok = checklistDraft?.restore((extra) => {
+      if (typeof extra?.memo === 'string' && by('measureMemo')) {
+        by('measureMemo').value = extra.memo;
+        return !!extra.memo.trim();
       }
+      return false;
+    });
+    if (ok) {
+      for (let i = 1; i <= 2; i++) refreshLoss(i);
     }
-    if (saved.cVals) {
-      for (const [k, id] of Object.entries(checks)) {
-        if (k in saved.cVals && by(id)) by(id).checked = !!saved.cVals[k];
-      }
-    }
-    if (saved.mVals) {
-      for (const id of DRAFT_MAT_IDS) {
-        if (id in saved.mVals && by(id)) by(id).value = String(saved.mVals[id] ?? '');
-      }
-    }
-    for (let i = 1; i <= 2; i++) refreshLoss(i);
   }
   function editDraft() {
     if (busy) return;
@@ -4406,7 +4559,7 @@ window.MeasurementUI = (() => {
     if (event.target.closest('[data-drag-row]') || Date.now() < ignoreWeekClickUntil) return;
     const card = event.target.closest('[data-week-event]');
     if (card) {
-      const site = sites.find((s) => s.row === Number(card.dataset.weekEvent)),
+      const site = scheduleStore.get(card.dataset.weekEvent),
         type = card.dataset.eventKind;
       if (!site) return;
       by('weekEventTitle').textContent =
@@ -4554,15 +4707,13 @@ window.MeasurementUI = (() => {
   by('scheduleEditForm').onsubmit = saveScheduleDates;
   by('cancelScheduleEdit').onclick = () => {
     if (savingDates || !canDiscardScheduleEdit()) return;
-    by('scheduleEditDialog').close();
-    editingSite = null;
-    scheduleEditSnapshot = '';
+    siteEditModal.close();
   };
   by('scheduleEditDialog').oncancel = (event) => {
     if (savingDates || !canDiscardScheduleEdit()) event.preventDefault();
     else {
       editingSite = null;
-      scheduleEditSnapshot = '';
+      siteEditModal.draft?.resetSnapshot();
     }
   };
   by('toggleWeekCalendar').onclick = () => {
@@ -4676,8 +4827,8 @@ window.MeasurementUI = (() => {
       return sites.slice();
     },
     upsertRepair(site) {
-      sites = sites.filter((s) => s.row !== site.row);
-      if (site.status !== '취소') sites.push(site);
+      if (site.status === '취소') scheduleStore.remove(site.row);
+      else scheduleStore.upsert(site);
       fetchedAt = fetchedAt || new Date().toISOString();
       refreshAllScheduleViews();
     },
@@ -4837,33 +4988,23 @@ window.RepairUI = (function () {
     by('saveRepair').textContent = '보수 변경 저장';
     by('repairPanel').scrollIntoView({ behavior: 'auto', block: 'start' });
   }
-  const REPAIR_DRAFT_KEY = 'youngjin-repair-draft-v1';
+  const repairDraft = globalThis.YJUtils?.FormDraft
+    ? new YJUtils.FormDraft('youngjin-repair-draft-v1', {
+        getEl: by,
+        fields: fieldMap,
+        excludeKeys: ['password'],
+        ignoreEmptyKeys: ['status'],
+      })
+    : null;
   function saveRepairDraft() {
-    if (editing) return;
-    const vals = {};
-    let hasAny = false;
-    for (const [k, id] of Object.entries(fieldMap)) {
-      if (k === 'password') continue;
-      const v = String(by(id)?.value || '');
-      vals[k] = v;
-      if (v.trim() && k !== 'status') hasAny = true;
-    }
-    YJUtils?.saveDraft?.(REPAIR_DRAFT_KEY, hasAny ? { vals } : null);
+    if (!editing) repairDraft?.save();
   }
   function clearRepairDraft() {
-    YJUtils?.clearDraft?.(REPAIR_DRAFT_KEY);
+    repairDraft?.clear();
   }
   function restoreRepairDraft() {
     if (editing) return;
-    const savedDraft = YJUtils?.readDraft?.(REPAIR_DRAFT_KEY);
-    if (!savedDraft?.vals || typeof savedDraft.vals !== 'object') return;
-    let restoredAny = false;
-    for (const [k, id] of Object.entries(fieldMap)) {
-      if (k === 'password' || !(k in savedDraft.vals)) continue;
-      const val = String(savedDraft.vals[k] ?? '');
-      if (by(id)) by(id).value = val;
-      if (val.trim() && k !== 'status') restoredAny = true;
-    }
+    const restoredAny = repairDraft?.restore();
     if (restoredAny && !YJUtils?.readDraft?.('youngjin-checklist-draft-v1')) {
       mode('repair');
       sources();
@@ -4972,32 +5113,28 @@ window.RepairUI = (function () {
       notifyError('보수 저장은 배포된 웹앱에서 사용할 수 있습니다.');
       return;
     }
-    saving = true;
-    by('entryType').disabled = true;
-    by('entryMeasureButton').disabled = true;
-    by('entryRepairButton').disabled = true;
-    by('parseMemo').disabled = true;
-    by('repairForm')
-      .querySelectorAll('input,select,textarea,button')
-      .forEach((e) => (e.disabled = true));
-    by('saveRepair').textContent = '보수 일정 저장 중…';
-    toast('보수 일정을 저장하고 있습니다. 잠시 기다려주세요.', 0);
-    const done = () => {
-      saving = false;
-      by('entryType').disabled = false;
-      by('entryMeasureButton').disabled = false;
-      by('entryRepairButton').disabled = false;
-      by('parseMemo').disabled = false;
+    function setRepairBusy(isBusy) {
+      saving = isBusy;
+      for (const id of ['entryType', 'entryMeasureButton', 'entryRepairButton', 'parseMemo']) {
+        by(id).disabled = isBusy;
+      }
       by('repairForm')
         .querySelectorAll('input,select,textarea,button')
-        .forEach((e) => (e.disabled = false));
-      by('saveRepair').disabled = saved;
-      by('saveRepair').textContent = saved
-        ? '저장 완료'
-        : editing
-          ? '보수 변경 저장'
-          : '확인한 보수 일정 저장';
-    };
+        .forEach((e) => (e.disabled = isBusy));
+      if (isBusy) {
+        by('saveRepair').textContent = '보수 일정 저장 중…';
+      } else {
+        by('saveRepair').disabled = saved;
+        by('saveRepair').textContent = saved
+          ? '저장 완료'
+          : editing
+            ? '보수 변경 저장'
+            : '확인한 보수 일정 저장';
+      }
+    }
+    setRepairBusy(true);
+    toast('보수 일정을 저장하고 있습니다. 잠시 기다려주세요.', 0);
+    const done = () => setRepairBusy(false);
     google.script.run
       .withSuccessHandler((result) => {
         try {

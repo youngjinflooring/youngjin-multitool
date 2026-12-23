@@ -1,6 +1,6 @@
 # 영진플로링 멀티툴 (Youngjin Flooring Multitool)
 
-> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.2.7`**
+> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.2.8`**
 >
 > 🔗 **앱 바로가기**: https://youngjinflooring.github.io/youngjin-multitool/
 
@@ -47,6 +47,7 @@
 
 ## 최근 업데이트 히스토리
 
+- **`v4.2.8`** — 객체지향 구조 고도화 및 효율 개선: `ScheduleStore`(`Map` 기반 `O(1)` 행 조회), `SiteEditModal`(DOM 1회 캐싱·이벤트 단일 바인딩), `YJUtils.FormDraft`(실측·보수·수정 폼 임시저장/변경 감지 공용화), `repairs` `setRepairBusy` 통합, 서버 `updateDates`를 `readChecklistDetails_`·`LedgerUpdater`·`ChecklistSyncer`로 분리
 - **`v4.2.7`** — `@block:glass` 키를 `oneui-theme`로 통일, `oneui-theme.css`를 3개 모듈(`oneui-shell.css` · `oneui-views.css` · `oneui-responsive.css`)로 분할, `index/style-1.css`·`measurements/style-1.css` 중복 CSS 규칙 정리
 - **`v4.2.6`** — 현장 오프라인 상태 배너(`offline`/`online` 자동 감지) 및 `sw.js` 오프라인 fallback 보강, Google 로그인 버튼 로딩 재시도 상한·수동 재시도 추가, `liquid-glass.css` → `oneui-theme.css` 개명 및 잔여 레거시 CSS 65개 셀렉터 정리, `현장 수정` 모달 미저장 변경 이탈 방지 가드 추가
 - **`v4.2.5`** — 시공지시서 `영업사원` 번호 혼입 방지, `pwa-bridge.js` 읽기 요청 중복 병합(In-Flight Deduplication), `PriceService` 시트 ID 속성(`PRICE_SPREADSHEET_ID`) 지원, `scripts/build.py` 자동 CSS 중괄호 검증 내장, 서버 공용 유틸(`shared/server-utils.part.js`) 통합 및 대형 JS 파일 분할·미사용 `.roster-options` CSS 정리
