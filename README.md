@@ -1,6 +1,6 @@
 # 영진플로링 멀티툴 (Youngjin Flooring Multitool)
 
-> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.2.9`**
+> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.2.10`**
 >
 > 🔗 **앱 바로가기**: https://youngjinflooring.github.io/youngjin-multitool/
 
@@ -47,6 +47,7 @@
 
 ## 최근 업데이트 히스토리
 
+- **`v4.2.10`** — `impeccable`·`ui-ux-pro-max` 기준 UI/UX 마감: 모바일 터치 즉각 반응(`touch-action: manipulation`), 모달 스크롤 잠금(`overscroll-behavior: contain`), `scroll-margin-top`, 읽기 전용 상세 모달 배경 탭 닫기, 한국어 제목 균형 줄바꿈(`text-wrap: balance; word-break: keep-all`), 전역 `prefers-reduced-motion` 가드, `pasteDialog`/`copyDialog` `aria-labelledby` 보완 및 잔여 유니코드 기호(`☰`/`★`) One UI 9.0 SVG 교체
 - **`v4.2.9`** — 내부 속도 최적화: `현장 수정` 체크리스트 조회 7회 RPC → `C7:N36` 1회 일괄 조회, Apps Script `CacheService` 단기 서버 캐시(단가표 10분 · 일정 60초 + 쓰기 시 즉시 무효화, gzip 압축 지원), `rows()` 리치텍스트 선택 구간 조회, 클라이언트 `ScheduleStore` 정규화 주소 키 캐싱
 - **`v4.2.8`** — 객체지향 구조 고도화 및 효율 개선: `ScheduleStore`(`Map` 기반 `O(1)` 행 조회), `SiteEditModal`(DOM 1회 캐싱·이벤트 단일 바인딩), `YJUtils.FormDraft`(실측·보수·수정 폼 임시저장/변경 감지 공용화), `repairs` `setRepairBusy` 통합, 서버 `updateDates`를 `readChecklistDetails_`·`LedgerUpdater`·`ChecklistSyncer`로 분리
 - **`v4.2.7`** — `@block:glass` 키를 `oneui-theme`로 통일, `oneui-theme.css`를 3개 모듈(`oneui-shell.css` · `oneui-views.css` · `oneui-responsive.css`)로 분할, `index/style-1.css`·`measurements/style-1.css` 중복 CSS 규칙 정리
