@@ -1,6 +1,6 @@
 # 영진플로링 멀티툴 (Youngjin Flooring Multitool)
 
-> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.3.3`**
+> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.3.4`**
 >
 > 🔗 **앱 바로가기**: https://youngjinflooring.github.io/youngjin-multitool/
 
@@ -47,6 +47,7 @@
 
 ## 최근 업데이트 히스토리
 
+- **`v4.3.4`** — `v4.2.7` CSS 병합 스크립트 오류로 인해 `measurements/style-1.css`에서 `textarea` 높이가 `input`에 잘못 합쳐졌던 4개 규칙(`.measure-panel-body input`, `.schedule-edit-dialog input`, `.measure-weekbar select`, `.site-detail-open span`) 전면 복구
 - **`v4.3.3`** — 모바일 등록 유형 세그먼트 버튼(`.entry-type-buttons`)이 기존 2열 그리드(`1.45fr 1fr`) 때문에 2줄로 깨지던 UI 버그 수정: One UI 9.0 단일 행 3등분 풀-라운드 필(`repeat(3, minmax(0, 1fr))`) 및 균형 잡힌 라벨(`실측` · `보수` · `방문·샘플`)로 교정
 - **`v4.3.2`** — ERP 샘플전달 지시서 완벽 지원: `시공지시서` 문구가 있어도 자재 없이 샘플만 있으면 `방문·샘플(샘플전달)`로 자동 분류, `샘플`/`샘플북` 자재 오인식 차단, `시공자` → 담당자 자동 입력 및 표의 품목코드 제거 후 `샘플명 (수량)` 깔끔한 목록 자동 기입
 - **`v4.3.1`** — 일정 자동 분류 정교화: 자재와 샘플이 함께 있으면 `실측·시공`으로 분류하고, 자재 없이 샘플·방문만 있을 때 `방문·샘플`로 분류하도록 보강 및 회귀 테스트 추가
