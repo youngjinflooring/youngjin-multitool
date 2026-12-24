@@ -1,6 +1,6 @@
 # 영진플로링 멀티툴 (Youngjin Flooring Multitool)
 
-> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.5.4`**
+> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.6.0`**
 >
 > 🔗 **앱 바로가기**: https://youngjinflooring.github.io/youngjin-multitool/
 
@@ -47,6 +47,7 @@
 
 ## 최근 업데이트 히스토리
 
+- **`v4.6.0`** — 보안 강화 · 초고속 부트 · 번들 경량화 전면 개편: GAS `doGet()` 익명 HTML/시트 ID 노출 차단 및 모든 서버 엔드포인트 인증 컨텍스트(`yjAssertApiAuth_`) 2중 보호, `SESSION_VERSION` 원격 일괄 로그아웃·90일 절대 만료 상한·Gemini 분석 레이트 리밋(분당 15회)·예외 URL/키 마스킹·`PropertiesService` 요청당 1회 캐싱, PWA CSP/`no-referrer` 메타·시트 URL 스킴 이중 검증, 로그인 유지 시 Google SDK(`gsi/client`) 미로드(지연 로드)·Pretendard 비차단 로드·`script.googleusercontent.com` preconnect·SW 중복 프리캐시 제거(-58%), `esbuild` AST JS/CSS 압축 + `config.js`/`pwa-bridge.js` 인라인 통합 + `#helpDialog` `help.html` 지연 로드 분리(초기 전송량 -21% / 재방문 총 트래픽 -65%)
 - **`v4.5.4`** — 모바일 `오늘` 상단 툴바 배치 개선: 날짜(좌측 1줄 고정)와 `[오늘 | 내일]`·`[일정 불러오기]` 버튼(우측 정렬)을 한 줄로 컴팩트하게 복원(380px 이하 초소형 화면에서만 2줄 좌우 양끝 정렬), `[오늘 | 내일]` 세그먼트 버튼의 불필요한 이중 테두리 제거
 - **`v4.5.3`** — 2차 심층 실브라우저(다크 모드 WCAG 명암비·360px 소형 모바일·태블릿·PC) UI 점검 및 7건 추가 수정: 360px 소형 모바일 일정 상단 툴바(`[주간|월간]`↔`일정 불러오기`) 겹침 해소, 다크 모드 `#copyDialog`·`#pasteDialog` 본문/상태·`#scheduleEditStatus`·`#toggleWeekCalendar`·`.site-checklist-link`(2.44:1→8.9:1)·`.roster-notes`/`.free-more` 요약(2.82:1→8.9:1) 저대비 텍스트 전면 교정, 모바일 `#copyDialog` 4버튼 2×2 그리드 정렬(`전체 선택` 줄바꿈 방지), 탐색 배정 카드 `원문:`↔`현장 전달 내용 복사` 간격 확보, 제품·단가 계산기 `발주 환산 기준` 전체 폭 확장 및 2열 대칭 정렬
 - **`v4.5.2`** — 실브라우저(PC·모바일·다크) UI 전수 점검 및 깨짐 수정: 월간·미니 달력 요일 색상 오류(`금` 파랑/`토` 빨강 → `일` 빨강/`토` 파랑) 및 주간 주말 헤더 교정, 현장 검색 `.site-kind-badge` 100% 늘어짐 버그(`.site-detail-open > span` 직계 셀렉터 교정) 및 모바일 액션 버튼 가로 배치, 모바일 `오늘` 날짜 3줄 깨짐 1줄 단독 행 정렬, 모바일 `현장 수정` 모달 업체명·연락처·자재 1열 확장(잘림 해소), PC 사이드바 `sticky` 고정(하단 `시공자 명단` 잘림 해소), PC 등록 `메모 추출` 버튼 2열 정렬, 모바일 5칩 레일(`현장 검색`·`제품·단가`) 통일 및 하단 플로팅 바 여백(`padding-bottom`) 확보

@@ -264,12 +264,14 @@
     if (shouldReload) lockAndReload();
   }
 
+  const SHEET_URL_RE = /^https:\/\/docs\.google\.com\/spreadsheets\/d\/[A-Za-z0-9_-]+(?:[/?#][^\s"'<>]*)?$/;
   function applySheetUrls(urls) {
     if (!urls) return;
     document.querySelectorAll('[data-sheet-link]').forEach((el) => {
       const key = el.getAttribute('data-sheet-link');
-      if (urls[key]) {
-        el.setAttribute('href', urls[key]);
+      const nextUrl = typeof urls[key] === 'string' ? urls[key].trim() : '';
+      if (nextUrl && SHEET_URL_RE.test(nextUrl)) {
+        el.setAttribute('href', nextUrl);
       }
     });
   }
@@ -364,6 +366,16 @@
   let googleBtnAttempts = 0;
   const MAX_GOOGLE_BTN_ATTEMPTS = 30;
 
+  function ensureGsiScript() {
+    if (window.google?.accounts?.id) return;
+    if (!document.head || document.querySelector?.('script[src*="accounts.google.com/gsi/client"]')) return;
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+
   function initGoogleButton(resetAttempts) {
     if (resetAttempts) googleBtnAttempts = 0;
     const btnWrap = document.getElementById('pwaGoogleBtn');
@@ -375,6 +387,7 @@
       );
       return;
     }
+    ensureGsiScript();
     if (!window.google?.accounts?.id) {
       googleBtnAttempts++;
       if (googleBtnAttempts <= MAX_GOOGLE_BTN_ATTEMPTS) {
