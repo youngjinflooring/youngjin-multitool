@@ -1,5 +1,5 @@
 /* 영진플로링 멀티툴 PWA Service Worker — 정적 앱 셸만 캐시하며 API/인증 응답은 절대 캐시하지 않음 */
-const CACHE_NAME = 'youngjin-multitool-v4.4.5';
+const CACHE_NAME = 'youngjin-multitool-v4.5.0';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -18,10 +18,7 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_ASSETS))
-      .then(() => self.skipWaiting()),
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS)),
   );
 });
 
@@ -51,13 +48,18 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.js') ||
     url.pathname.endsWith('.json')
   ) {
+    const cacheMatchOpts =
+      req.mode === 'navigate'
+        ? { cacheName: CACHE_NAME, ignoreSearch: true }
+        : { cacheName: CACHE_NAME };
     event.respondWith(
-      caches.match(req, { cacheName: CACHE_NAME }).then((cached) => {
+      caches.match(req, cacheMatchOpts).then((cached) => {
+        const cacheTarget = req.mode === 'navigate' ? './index.html' : req;
         const networkUpdate = fetch(req)
           .then((res) => {
             if (res && res.ok) {
               const copy = res.clone();
-              caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+              caches.open(CACHE_NAME).then((c) => c.put(cacheTarget, copy));
             }
             return res;
           })

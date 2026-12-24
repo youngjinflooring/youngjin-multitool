@@ -202,6 +202,10 @@
           },
           timeoutMs,
         );
+        if (response && response.ok === false && response.status >= 500 && attempt < maxAttempts) {
+          await new Promise((r) => setTimeout(r, 800));
+          continue;
+        }
         lastErr = null;
         break;
       } catch (err) {
@@ -218,6 +222,9 @@
       }
       throw new Error('네트워크 연결이 불안정합니다. 잠시 후 다시 시도해주세요.');
     }
+    if (response.ok === false) {
+      throw new Error('서버 응답 오류(HTTP ' + response.status + ')가 발생했습니다. 잠시 후 다시 시도해주세요.');
+    }
     const text = await response.text();
     if (sessionEnded) throw new Error('로그아웃된 세션입니다.');
     let payload;
@@ -232,8 +239,10 @@
       if (body.sessionToken && body.sessionToken !== sessionToken) throw new Error(msg);
       if (code === 'AUTH_MISSING' || code === 'AUTH_EXPIRED' || code === 'FORBIDDEN') {
         clearSession();
-        showAuthGate(msg, true);
-        initGoogleButton();
+        if (!sessionEnded) {
+          showAuthGate(msg, true);
+          initGoogleButton();
+        }
       }
       throw new Error(msg);
     }
@@ -436,7 +445,10 @@
               .then((data) => onOk(data))
               .catch((err) => onFail({ message: err?.message || String(err) }));
           };
-          if (!appBooted && (action === 'loadSiteSchedules' || action === 'getProductPrices')) {
+          if (
+            !appBooted &&
+            (action === 'loadSiteSchedules' || action === 'getProductPrices' || action === 'getWorkers')
+          ) {
             deferredBootCalls.push(invoke);
             return;
           }
@@ -488,8 +500,10 @@
           } catch (e) {}
         }
         clearSession();
-        showAuthGate('로그아웃했습니다. 회사 Google 계정으로 다시 로그인해주세요.', false);
-        initGoogleButton();
+        if (!sessionEnded) {
+          showAuthGate('로그아웃했습니다. 회사 Google 계정으로 다시 로그인해주세요.', false);
+          initGoogleButton();
+        }
       };
     }
 
@@ -536,11 +550,20 @@
           '<button type="button" class="pwa-update-close" aria-label="닫기">×</button>';
         banner.querySelector('.pwa-update-btn').onclick = () => {
           if (waitingWorker) {
+            let reloaded = false;
+            const doReload = () => {
+              if (reloaded) return;
+              reloaded = true;
+              location.reload();
+            };
+            navigator.serviceWorker?.addEventListener?.('controllerchange', doReload, { once: true });
             try {
               waitingWorker.postMessage({ type: 'SKIP_WAITING' });
             } catch (e) {}
+            setTimeout(doReload, 800);
+          } else {
+            location.reload();
           }
-          location.reload();
         };
         banner.querySelector('.pwa-update-close').onclick = () => banner.remove();
         document.body.appendChild(banner);

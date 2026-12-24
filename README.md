@@ -1,6 +1,6 @@
 # 영진플로링 멀티툴 (Youngjin Flooring Multitool)
 
-> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.4.5`**
+> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.5.0`**
 >
 > 🔗 **앱 바로가기**: https://youngjinflooring.github.io/youngjin-multitool/
 
@@ -47,6 +47,7 @@
 
 ## 최근 업데이트 히스토리
 
+- **`v4.5.0`** — 전방위 버그 수정·아키텍처 리팩토링 및 테스트 고도화: `오늘` 화면 방문·샘플 누락 수정, 방문·샘플 임시저장 복원 덮어쓰기 버그 수정, `--one-surface-elevated` 토큰 정의 및 모바일 5칩 레일·방문 칩/취소 버튼 One UI 스타일 보강, `Prices` 검색 디바운스 지연 초기화 및 부트 2중 렌더 제거, `pwa-bridge.js` `getWorkers` 부트 지연·HTTP 5xx 재시도·SW 업데이트 배너 동기화, `build-pwa.py` `<style>` `<head>` 승격(FOUC 제거), 백엔드 `ServerUtils.gs`·`ApiRouter.gs` 단일화(`forceRefresh` 전달·이중 캐시/중복 HMAC 서명 제거·`VisitService` 헤더 고정/요청ID 검증/중복 방지·`MeasurementService` `@` 텍스트 쓰기 및 좌표 맵 통합), `api-router`·`visits` 회귀 테스트 신설(15/15 통과)
 - **`v4.4.5`** — 코드 구조 고도화 리팩토링: `prices/02-calculator` 2모듈 분할(`02a-price-modal-and-list`+`02b-profit-calc-and-api`), `showView()` `VIEW_META` 선언적 테이블화, `renderSchedule()` `renderWeekView`/`renderMonthView` 분리, `YJUtils.storage` 공용 래퍼 통합, 서버 `updateDates()`/`parseMemo()` 단계별 파이프라인 분해
 - **`v4.4.4`** — 전방위 리팩토링·모듈화: `.today-card-buttons > :is(button, a)` 공통 CSS 규칙 단일화, 대형 JS 3종 6개 모듈 분할(`repairs/01~02`, `measurements/05a~05b`, `07a~07b`), `pwa-bridge.js` `AuthStorage`·`StatusBanners` 캡슐화(중복 오프라인 배너 버그 제거), 서버 `buildSiteSummaryText_` 순수 함수 분리 및 단위 회귀 테스트 고정
 - **`v4.4.3`** — PWA 포그라운드 전환·포커스 시 60초 간격 자동 업데이트 감지(`pwa-bridge.js`), `요약 복사` 5분 메모리 캐시(재클릭 0초 즉시 복사)·`복사됨 ✓` 1.5초 시각 피드백·수동 복사 창 현장 요약 문구 분리 및 모바일 `공유하기`(Web Share API) 버튼 추가
