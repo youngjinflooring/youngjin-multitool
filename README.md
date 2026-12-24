@@ -1,6 +1,6 @@
 # 영진플로링 멀티툴 (Youngjin Flooring Multitool)
 
-> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.5.2`**
+> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.5.3`**
 >
 > 🔗 **앱 바로가기**: https://youngjinflooring.github.io/youngjin-multitool/
 
@@ -47,6 +47,7 @@
 
 ## 최근 업데이트 히스토리
 
+- **`v4.5.3`** — 2차 심층 실브라우저(다크 모드 WCAG 명암비·360px 소형 모바일·태블릿·PC) UI 점검 및 7건 추가 수정: 360px 소형 모바일 일정 상단 툴바(`[주간|월간]`↔`일정 불러오기`) 겹침 해소, 다크 모드 `#copyDialog`·`#pasteDialog` 본문/상태·`#scheduleEditStatus`·`#toggleWeekCalendar`·`.site-checklist-link`(2.44:1→8.9:1)·`.roster-notes`/`.free-more` 요약(2.82:1→8.9:1) 저대비 텍스트 전면 교정, 모바일 `#copyDialog` 4버튼 2×2 그리드 정렬(`전체 선택` 줄바꿈 방지), 탐색 배정 카드 `원문:`↔`현장 전달 내용 복사` 간격 확보, 제품·단가 계산기 `발주 환산 기준` 전체 폭 확장 및 2열 대칭 정렬
 - **`v4.5.2`** — 실브라우저(PC·모바일·다크) UI 전수 점검 및 깨짐 수정: 월간·미니 달력 요일 색상 오류(`금` 파랑/`토` 빨강 → `일` 빨강/`토` 파랑) 및 주간 주말 헤더 교정, 현장 검색 `.site-kind-badge` 100% 늘어짐 버그(`.site-detail-open > span` 직계 셀렉터 교정) 및 모바일 액션 버튼 가로 배치, 모바일 `오늘` 날짜 3줄 깨짐 1줄 단독 행 정렬, 모바일 `현장 수정` 모달 업체명·연락처·자재 1열 확장(잘림 해소), PC 사이드바 `sticky` 고정(하단 `시공자 명단` 잘림 해소), PC 등록 `메모 추출` 버튼 2열 정렬, 모바일 5칩 레일(`현장 검색`·`제품·단가`) 통일 및 하단 플로팅 바 여백(`padding-bottom`) 확보
 - **`v4.5.1`** — 속도·유지보수·운영 자동화 개선: `YJUtils.invokeServer`/`callServer`로 전 모듈 RPC 호출 통일, `repairs/01~02` 보수·방문 폼 컨트롤러 공통 팩토리 통합, 수학적 동등성 검증 기반 구형 `style-1.css`·`oneui-tokens.css` 중복 규칙·미사용/불변 `--palette-*` 219개 제거, `build-pwa.py` 단일 `<style>` 병합 및 인라인 `<script>` 공백·주석 안전 압축, 원클릭 통합 배포 스크립트(`deploy-all.ps1`) 신설 및 작업공간 정리
 - **`v4.5.0`** — 전방위 버그 수정·아키텍처 리팩토링 및 테스트 고도화: `오늘` 화면 방문·샘플 누락 수정, 방문·샘플 임시저장 복원 덮어쓰기 버그 수정, `--one-surface-elevated` 토큰 정의 및 모바일 5칩 레일·방문 칩/취소 버튼 One UI 스타일 보강, `Prices` 검색 디바운스 지연 초기화 및 부트 2중 렌더 제거, `pwa-bridge.js` `getWorkers` 부트 지연·HTTP 5xx 재시도·SW 업데이트 배너 동기화, `build-pwa.py` `<style>` `<head>` 승격(FOUC 제거), 백엔드 `ServerUtils.gs`·`ApiRouter.gs` 단일화(`forceRefresh` 전달·이중 캐시/중복 HMAC 서명 제거·`VisitService` 헤더 고정/요청ID 검증/중복 방지·`MeasurementService` `@` 텍스트 쓰기 및 좌표 맵 통합), `api-router`·`visits` 회귀 테스트 신설(15/15 통과)
