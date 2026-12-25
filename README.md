@@ -1,6 +1,6 @@
 # 영진플로링 멀티툴 (Youngjin Flooring Multitool)
 
-> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.7.2`**
+> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.7.3`**
 >
 > 🔗 **앱 바로가기**: https://youngjinflooring.github.io/youngjin-multitool/
 
@@ -47,6 +47,7 @@
 
 ## 최근 업데이트 히스토리
 
+- **`v4.7.3`** — 하단 푸터 버전 옆 **`앱 새로고침`** 버튼 추가: 로그인 세션·설정은 유지한 채 Service Worker 캐시만 비우고 최신 버전을 강제 로드(오프라인 안전 가드 포함)
 - **`v4.7.2`** — PWA 새 버전 업데이트 알림 버그 4건 수정: `register('./sw.js', { updateViaCache: 'none' })`로 GitHub Pages 10분 HTTP 캐시 우회, `sw.js` `install`·백그라운드 갱신 시 `cache: 'reload'`/`'no-cache'` 적용 및 `/sw.js` 가로채기 제외, 등록 직후 이미 `installing` 중인 워커 감시 누락 레이스 컨디션 수정, 포그라운드 복귀(`visibilitychange`/`focus`/`pageshow`) 업데이트 확인 주기 15초 단축
 - **`v4.7.1`** — 일정 화면 상단 중복 요약(`#scheduleStatus` + `#weekSummaryBar`)을 단일 컬러 칩 줄로 통합
 - **`v4.7.0`** — 보안 최종 마감 & 실무 편의 기능 업그레이드: CSP `script-src`에서 `'unsafe-inline'` 완전 제거(인라인 스크립트 SHA-256 해시 자동 적용) 및 Pretendard CDN SRI(`sha384`) 추가, `measureMemo` 임시저장 `sessionStorage` 분리, 보수 일정 목록(`list`)에서 출입 비밀번호 제외 및 수정 시 단건 조회(`readRepairDetails`), 쓰기 작업 `감사로그` 탭 자동 기록·Google `iss` 검증·체크리스트 생성 분당 10회 레이트 리밋·신규 체크리스트 `PRIVATE` 2중 잠금·구버전 GAS 배포(`@90`) 정리, 보수·방문 카드 0초 `요약 복사` 버튼, 주간 일정 상단 요약 카운트 바, 단가표 갱신 경과 표시, 공용 기기 1회용 로그인 체크박스, 저장 중 `beforeunload` 이탈 방지

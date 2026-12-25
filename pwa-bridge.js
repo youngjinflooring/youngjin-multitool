@@ -612,6 +612,49 @@
     StatusBanners.initOffline();
     const showUpdateBanner = (w) => StatusBanners.showUpdate(w);
 
+    // Strip one-time cache-bust query (?v=...) after force refresh
+    try {
+      if (typeof location !== 'undefined' && /^\?v=\d+$/.test(location.search || '') && history.replaceState) {
+        history.replaceState(null, '', location.pathname + (location.hash || ''));
+      }
+    } catch (e) {}
+
+    // Footer Force App Refresh button (clears SW app cache only; preserves login session & prefs)
+    const forceRefreshBtn = document.getElementById('pwaForceRefreshBtn');
+    if (forceRefreshBtn) {
+      forceRefreshBtn.classList.remove('hidden');
+      forceRefreshBtn.onclick = async () => {
+        if (forceRefreshBtn.disabled) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          if (typeof window.toast === 'function') {
+            window.toast('오프라인 상태에서는 앱 새로고침을 할 수 없습니다.', 3200);
+          }
+          return;
+        }
+        forceRefreshBtn.disabled = true;
+        forceRefreshBtn.textContent = '새로고침 중…';
+        try {
+          if (typeof caches !== 'undefined' && caches.keys) {
+            const keys = await caches.keys();
+            await Promise.all(
+              keys.filter((k) => k.startsWith('youngjin-multitool-v')).map((k) => caches.delete(k)),
+            );
+          }
+          if (navigator.serviceWorker?.getRegistrations) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map((r) => r.unregister().catch(() => {})));
+          }
+        } catch (e) {}
+        const basePath = (typeof location !== 'undefined' && location.pathname) || './';
+        const hash = (typeof location !== 'undefined' && location.hash) || '';
+        if (typeof location !== 'undefined' && location.replace) {
+          location.replace(basePath + '?v=' + Date.now() + hash);
+        } else if (window.location?.reload) {
+          window.location.reload();
+        }
+      };
+    }
+
     // Register Service Worker for PWA installability + reliable update detection
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       const hadController = !!navigator.serviceWorker.controller;
