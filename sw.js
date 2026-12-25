@@ -1,5 +1,5 @@
 /* 영진플로링 멀티툴 PWA Service Worker — 정적 앱 셸만 캐시하며 API/인증 응답은 절대 캐시하지 않음 */
-const CACHE_NAME = 'youngjin-multitool-v4.7.1';
+const CACHE_NAME = 'youngjin-multitool-v4.7.2';
 const SHELL_ASSETS = [
   './index.html',
   './manifest.json',
@@ -15,7 +15,16 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS)),
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        SHELL_ASSETS.map((asset) =>
+          fetch(new Request(asset, { cache: 'reload' })).then((res) => {
+            if (!res || !res.ok) throw new Error('Precache failed: ' + asset);
+            return cache.put(asset, res);
+          }),
+        ),
+      ),
+    ),
   );
 });
 
@@ -35,10 +44,11 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // 외부 도메인(Apps Script API, Google 로그인 등)은 Service Worker가 가로채지 않음
+  // 외부 도메인 및 sw.js 자체는 Service Worker가 가로채지 않음
   if (url.origin !== self.location.origin || !url.href.startsWith(self.registration.scope)) return;
+  if (url.pathname.endsWith('/sw.js')) return;
 
-  // HTML/JS/JSON은 캐시 우선 표시 후 백그라운드 최신화(Stale-While-Revalidate)
+  // HTML/JS/JSON은 캐시 우선 표시 후 백그라운드 최신화(Stale-While-Revalidate, HTTP 캐시 우회)
   if (
     req.mode === 'navigate' ||
     url.pathname.endsWith('.html') ||
@@ -46,9 +56,10 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.json')
   ) {
     const cacheTarget = req.mode === 'navigate' ? './index.html' : req;
+    const networkReq = req.mode === 'navigate' ? new Request('./index.html', { cache: 'no-cache' }) : new Request(req, { cache: 'no-cache' });
     event.respondWith(
       caches.match(cacheTarget, { cacheName: CACHE_NAME }).then((cached) => {
-        const networkUpdate = fetch(req.mode === 'navigate' ? './index.html' : req)
+        const networkUpdate = fetch(networkReq)
           .then((res) => {
             if (res && res.ok) {
               const copy = res.clone();

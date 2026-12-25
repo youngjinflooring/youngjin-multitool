@@ -612,43 +612,65 @@
     StatusBanners.initOffline();
     const showUpdateBanner = (w) => StatusBanners.showUpdate(w);
 
-    // Register Service Worker for PWA installability + update detection
+    // Register Service Worker for PWA installability + reliable update detection
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       const hadController = !!navigator.serviceWorker.controller;
-      let updateShown = false;
+      let shownWorker = null;
+      let reloadingForUpdate = false;
+      const notifyUpdate = (worker) => {
+        if (reloadingForUpdate) return;
+        if (worker && shownWorker === worker && document.getElementById('pwaUpdateBanner')) return;
+        shownWorker = worker || true;
+        showUpdateBanner(worker || null);
+      };
+      const watchInstalling = (worker) => {
+        if (!worker || worker._yjWatched) return;
+        worker._yjWatched = true;
+        const onState = () => {
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+            notifyUpdate(worker);
+          }
+        };
+        if (worker.state === 'installed') onState();
+        else worker.addEventListener('statechange', onState);
+      };
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (hadController && !updateShown) {
-          updateShown = true;
-          showUpdateBanner(null);
+        if (reloadingForUpdate) return;
+        if (hadController && !shownWorker) {
+          notifyUpdate(null);
         }
       });
       navigator.serviceWorker
-        .register('./sw.js')
+        .register('./sw.js', { updateViaCache: 'none' })
         .then((reg) => {
-          if (reg.waiting && hadController) {
-            updateShown = true;
-            showUpdateBanner(reg.waiting);
+          if (reg.waiting && navigator.serviceWorker.controller) {
+            notifyUpdate(reg.waiting);
+          }
+          if (reg.installing) {
+            watchInstalling(reg.installing);
           }
           reg.addEventListener('updatefound', () => {
-            const nw = reg.installing;
-            if (!nw) return;
-            nw.addEventListener('statechange', () => {
-              if (nw.state === 'installed' && navigator.serviceWorker.controller && !updateShown) {
-                updateShown = true;
-                showUpdateBanner(nw);
-              }
-            });
+            watchInstalling(reg.installing);
           });
           let lastCheck = Date.now();
-          const checkSwUpdate = () => {
+          const checkSwUpdate = (force) => {
             if (document.visibilityState === 'hidden') return;
-            if (Date.now() - lastCheck < 60 * 1000) return;
+            if (!force && Date.now() - lastCheck < 15 * 1000) return;
             lastCheck = Date.now();
-            reg.update().catch(() => {});
+            reg
+              .update()
+              .then(() => {
+                if (reg.waiting && navigator.serviceWorker.controller) notifyUpdate(reg.waiting);
+                else if (reg.installing) watchInstalling(reg.installing);
+              })
+              .catch(() => {});
           };
           reg.update().catch(() => {});
-          document.addEventListener('visibilitychange', checkSwUpdate);
-          window.addEventListener('focus', checkSwUpdate);
+          document.addEventListener('visibilitychange', () => checkSwUpdate(false));
+          window.addEventListener('focus', () => checkSwUpdate(false));
+          window.addEventListener('pageshow', (e) => {
+            if (e && e.persisted) checkSwUpdate(true);
+          });
         })
         .catch(() => {});
     }
