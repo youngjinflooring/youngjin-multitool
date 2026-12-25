@@ -1,6 +1,6 @@
 # 영진플로링 멀티툴 (Youngjin Flooring Multitool)
 
-> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.6.0`**
+> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.7.0`**
 >
 > 🔗 **앱 바로가기**: https://youngjinflooring.github.io/youngjin-multitool/
 
@@ -47,6 +47,7 @@
 
 ## 최근 업데이트 히스토리
 
+- **`v4.7.0`** — 보안 최종 마감 & 실무 편의 기능 업그레이드: CSP `script-src`에서 `'unsafe-inline'` 완전 제거(인라인 스크립트 SHA-256 해시 자동 적용) 및 Pretendard CDN SRI(`sha384`) 추가, `measureMemo` 임시저장 `sessionStorage` 분리, 보수 일정 목록(`list`)에서 출입 비밀번호 제외 및 수정 시 단건 조회(`readRepairDetails`), 쓰기 작업 `감사로그` 탭 자동 기록·Google `iss` 검증·체크리스트 생성 분당 10회 레이트 리밋·신규 체크리스트 `PRIVATE` 2중 잠금·구버전 GAS 배포(`@90`) 정리, 보수·방문 카드 0초 `요약 복사` 버튼, 주간 일정 상단 요약 카운트 바, 단가표 갱신 경과 표시, 공용 기기 1회용 로그인 체크박스, 저장 중 `beforeunload` 이탈 방지
 - **`v4.6.0`** — 보안 강화 · 초고속 부트 · 번들 경량화 전면 개편: GAS `doGet()` 익명 HTML/시트 ID 노출 차단 및 모든 서버 엔드포인트 인증 컨텍스트(`yjAssertApiAuth_`) 2중 보호, `SESSION_VERSION` 원격 일괄 로그아웃·90일 절대 만료 상한·Gemini 분석 레이트 리밋(분당 15회)·예외 URL/키 마스킹·`PropertiesService` 요청당 1회 캐싱, PWA CSP/`no-referrer` 메타·시트 URL 스킴 이중 검증, 로그인 유지 시 Google SDK(`gsi/client`) 미로드(지연 로드)·Pretendard 비차단 로드·`script.googleusercontent.com` preconnect·SW 중복 프리캐시 제거(-58%), `esbuild` AST JS/CSS 압축 + `config.js`/`pwa-bridge.js` 인라인 통합 + `#helpDialog` `help.html` 지연 로드 분리(초기 전송량 -21% / 재방문 총 트래픽 -65%)
 - **`v4.5.4`** — 모바일 `오늘` 상단 툴바 배치 개선: 날짜(좌측 1줄 고정)와 `[오늘 | 내일]`·`[일정 불러오기]` 버튼(우측 정렬)을 한 줄로 컴팩트하게 복원(380px 이하 초소형 화면에서만 2줄 좌우 양끝 정렬), `[오늘 | 내일]` 세그먼트 버튼의 불필요한 이중 테두리 제거
 - **`v4.5.3`** — 2차 심층 실브라우저(다크 모드 WCAG 명암비·360px 소형 모바일·태블릿·PC) UI 점검 및 7건 추가 수정: 360px 소형 모바일 일정 상단 툴바(`[주간|월간]`↔`일정 불러오기`) 겹침 해소, 다크 모드 `#copyDialog`·`#pasteDialog` 본문/상태·`#scheduleEditStatus`·`#toggleWeekCalendar`·`.site-checklist-link`(2.44:1→8.9:1)·`.roster-notes`/`.free-more` 요약(2.82:1→8.9:1) 저대비 텍스트 전면 교정, 모바일 `#copyDialog` 4버튼 2×2 그리드 정렬(`전체 선택` 줄바꿈 방지), 탐색 배정 카드 `원문:`↔`현장 전달 내용 복사` 간격 확보, 제품·단가 계산기 `발주 환산 기준` 전체 폭 확장 및 2열 대칭 정렬

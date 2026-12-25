@@ -18,6 +18,9 @@
   let deferredBootCalls = [];
   let appBooted = false;
   let sessionEnded = false;
+  let ephemeralSession = false;
+
+  const getStore = () => (ephemeralSession && typeof sessionStorage !== 'undefined' ? sessionStorage : localStorage);
 
   const AuthStorage = {
     clearPrivateCache() {
@@ -31,6 +34,7 @@
             ),
         );
         for (const key of keys) localStorage.removeItem(key);
+        sessionStorage?.removeItem?.('youngjin-memo-draft-v1');
       } catch (e) {}
     },
     parseSessionExp(token) {
@@ -51,7 +55,11 @@
     },
     readSavedMeta() {
       try {
-        const raw = localStorage.getItem(META_KEY);
+        let raw = '';
+        try {
+          raw = (typeof sessionStorage !== 'undefined' && sessionStorage.getItem?.(META_KEY)) || '';
+        } catch (e) {}
+        if (!raw) raw = localStorage.getItem(META_KEY);
         if (!raw) return null;
         const m = JSON.parse(raw);
         return m && typeof m.email === 'string' && typeof m.cacheScope === 'string' ? m : null;
@@ -61,7 +69,7 @@
     },
     saveMeta(info) {
       try {
-        localStorage.setItem(
+        getStore().setItem(
           META_KEY,
           JSON.stringify({
             email: info.email || '',
@@ -108,6 +116,7 @@
     'getProductPrices',
     'saveRepairSchedule',
     'completeRepairSchedule',
+    'readRepairDetails',
   ];
 
   // ★ 고속 부트: <head> 파싱 단계에서 유효 세션을 즉시 활성화해 Measurements의 로컬 캐시 복원 + 즉시 fetch 허용
@@ -115,8 +124,17 @@
     if (!API_URL || !CLIENT_ID) return;
     let saved = '';
     try {
-      saved = localStorage.getItem(PERSIST_KEY) || '';
+      const ses = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem?.(PERSIST_KEY) : '';
+      if (ses) {
+        saved = ses;
+        ephemeralSession = true;
+      }
     } catch (e) {}
+    if (!saved) {
+      try {
+        saved = localStorage.getItem(PERSIST_KEY) || '';
+      } catch (e) {}
+    }
     if (!isSessionFresh(saved)) {
       clearPrivateCache();
       return;
@@ -136,6 +154,7 @@
     'loadSiteSchedules',
     'getProductPrices',
     'verifySession',
+    'readRepairDetails',
   ]);
   const LONG_ACTIONS = new Set(['createSiteChecklist', 'parseChecklistMemo', 'updateSiteScheduleDates']);
   const inflightReads = new Map();
@@ -258,6 +277,8 @@
     try {
       localStorage.removeItem(PERSIST_KEY);
       localStorage.removeItem(META_KEY);
+      sessionStorage.removeItem(PERSIST_KEY);
+      sessionStorage.removeItem(META_KEY);
       sessionStorage.removeItem(LEGACY_KEY);
     } catch (e) {}
     updateAccountBadge();
@@ -313,10 +334,16 @@
 
   function finishBoot(info) {
     if (sessionEnded) return;
+    const ephBox = document.getElementById('pwaEphemeralLogin');
+    if (ephBox && ephBox.checked) ephemeralSession = true;
     if (info.sessionToken) {
       sessionToken = info.sessionToken;
       try {
-        localStorage.setItem(PERSIST_KEY, sessionToken);
+        getStore().setItem(PERSIST_KEY, sessionToken);
+        if (ephemeralSession) {
+          localStorage.removeItem(PERSIST_KEY);
+          localStorage.removeItem(META_KEY);
+        }
       } catch (e) {}
     }
     sessionUser = info;
@@ -638,7 +665,7 @@
             if (info.sessionToken) {
               sessionToken = info.sessionToken;
               try {
-                localStorage.setItem(PERSIST_KEY, sessionToken);
+                getStore().setItem(PERSIST_KEY, sessionToken);
               } catch (e) {}
             }
             sessionUser = info;
@@ -653,8 +680,17 @@
     // 메타 없이 토큰만 남아있는 기존 세션 복원
     let saved = '';
     try {
-      saved = localStorage.getItem(PERSIST_KEY) || '';
+      const ses = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem?.(PERSIST_KEY) : '';
+      if (ses) {
+        saved = ses;
+        ephemeralSession = true;
+      }
     } catch (e) {}
+    if (!saved) {
+      try {
+        saved = localStorage.getItem(PERSIST_KEY) || '';
+      } catch (e) {}
+    }
 
     if (API_URL && CLIENT_ID && isSessionFresh(saved)) {
       restorePersistentSession(saved);
