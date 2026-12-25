@@ -1,0 +1,76 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "영진플로링 멀티툴 AI 읽기 전용 API",
+    "version": "5.0.0",
+    "description": "영진플로링 시공·실측·보수 월별 통계, 거래처별 추이 및 주요 시공 지역, 현장 검색, 제품 단가표, 시공자 명단을 외부 AI(ChatGPT Custom GPT, Claude, Gemini 등)에서 안전하게 읽기 전용으로 조회하는 API입니다. 비밀번호와 개인 연락처는 응답에서 자동 제외됩니다."
+  },
+  "servers": [
+    {
+      "url": "https://script.google.com/macros/s/AKfycbymcns8oDvpfQThzpNgc-k5X0arwrMS-Xl2HbFJxZ0AtHpx2HNqGliDzcu6iP0rdn7u",
+      "description": "Google Apps Script Production Web App"
+    }
+  ],
+  "paths": {
+    "/exec": {
+      "post": {
+        "operationId": "queryYoungjinData",
+        "summary": "영진플로링 통계·일정·단가·시공자 읽기 전용 조회",
+        "description": "aiAction 값으로 조회 유형을 선택합니다: ai_monthly_stats(월별·거래처·브랜드·지역 통계), ai_sites(현장 검색), ai_prices(제품 단가 조회), ai_workers(시공자 명단 조회).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["apiKey", "aiAction"],
+                "properties": {
+                  "apiKey": {
+                    "type": "string",
+                    "description": "Apps Script 스크립트 속성에 설정한 AI_API_KEY"
+                  },
+                  "aiAction": {
+                    "type": "string",
+                    "enum": ["ai_summary", "ai_monthly_stats", "ai_sites", "ai_prices", "ai_workers"],
+                    "description": "조회할 작업 종류"
+                  },
+                  "params": {
+                    "type": "object",
+                    "description": "선택 필터 파라미터",
+                    "properties": {
+                      "year": { "type": "integer", "description": "조회 연도 (예: 2026)" },
+                      "month": { "type": "string", "description": "특정 월 필터 (YYYY-MM, 예: 2026-12)" },
+                      "client": { "type": "string", "description": "거래처명 필터 (법인명·띄어쓰기 자동 통합)" },
+                      "brand": { "type": "string", "description": "브랜드 필터 (동화, 구정, 한솔, LX지인, 이건, 노바, 풍산, 디앤메종, 올고다, 파츠)" },
+                      "type": { "type": "string", "enum": ["work", "measure", "repair", "visit"], "description": "일정 종류 필터 (ai_sites)" },
+                      "query": { "type": "string", "description": "검색어 (업체명, 주소, 지역, 자재명, 패턴명)" },
+                      "limit": { "type": "integer", "description": "최대 반환 건수 (ai_sites 최대 50, ai_prices 최대 40)" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "조회 성공 (ok: true, data: ...)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "data": { "type": "object" },
+                    "code": { "type": "string" },
+                    "error": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
