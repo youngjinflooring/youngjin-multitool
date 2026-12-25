@@ -1,6 +1,6 @@
 # 영진플로링 멀티툴 (Youngjin Flooring Multitool)
 
-> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.7.3`**
+> 사내 현장 운영을 위한 통합 업무 웹앱 (PWA) · **현재 버전: `v4.8.0`**
 >
 > 🔗 **앱 바로가기**: https://youngjinflooring.github.io/youngjin-multitool/
 
@@ -47,6 +47,7 @@
 
 ## 최근 업데이트 히스토리
 
+- **`v4.8.0`** — **월별 시공건수 비교(통계) 탭 신설**: 일정 상단 `[ 주간 | 월간 | 통계 ]` 전환으로 추가 서버 호출 없이(0ms) 연도별 월간 시공·실측·보수·방문 추이 막대 그래프(전년 동월 비교 포함), 핵심 KPI 4종(연간 합계·이번 달·월 평균·최다 월), 월별 상세 비교표, 상위 거래처 TOP 10, 요약 복사 및 CSV 저장 지원(월 막대 클릭 시 해당 월간 달력 즉시 이동)
 - **`v4.7.3`** — 하단 푸터 버전 옆 **`앱 새로고침`** 버튼 추가: 로그인 세션·설정은 유지한 채 Service Worker 캐시만 비우고 최신 버전을 강제 로드(오프라인 안전 가드 포함)
 - **`v4.7.2`** — PWA 새 버전 업데이트 알림 버그 4건 수정: `register('./sw.js', { updateViaCache: 'none' })`로 GitHub Pages 10분 HTTP 캐시 우회, `sw.js` `install`·백그라운드 갱신 시 `cache: 'reload'`/`'no-cache'` 적용 및 `/sw.js` 가로채기 제외, 등록 직후 이미 `installing` 중인 워커 감시 누락 레이스 컨디션 수정, 포그라운드 복귀(`visibilitychange`/`focus`/`pageshow`) 업데이트 확인 주기 15초 단축
 - **`v4.7.1`** — 일정 화면 상단 중복 요약(`#scheduleStatus` + `#weekSummaryBar`)을 단일 컬러 칩 줄로 통합
